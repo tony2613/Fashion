@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>STRCT — PRODUCT ARCHIVE & CATALOG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <!-- TOP TICKER -->
+  <header class="yzy-header">
+    <div class="brand-bar">
+      <div class="brand-id">STRCT</div>
+      <div class="brand-status">ALL PRODUCTS $20 - $40 USD &middot; WORLDWIDE SHIPPING &middot; USD ($)</div>
+      <button class="cart-trigger" id="cartToggleBtn" aria-label="Open Shopping Bag">
+        <span>BAG</span>
+        <span class="cart-count-badge" id="cartCount">0</span>
+      </button>
+    </div>
+
+    <!-- UTILITY BAR: PERFECTLY CENTERED MALE | FEMALE -->
+    <nav class="filter-bar">
+      <div class="gender-switch-container">
+        <div class="filter-tags">
+          <button class="gender-btn active" id="filterMale" data-gender="MALE">MALE</button>
+          <span class="gender-slash">|</span>
+          <button class="gender-btn" id="filterFemale" data-gender="FEMALE">FEMALE</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN PRODUCT FIRST HERO & GRID -->
+  <main class="main-container">
+    <!-- HERO FEATURED PRODUCT SECTION -->
+    <section class="hero-product" id="heroProductSection">
+      <div class="hero-left">
+        <div class="hero-tag" id="heroTag">MALE // RELEASE 01</div>
+        <h1 class="hero-title" id="heroTitle">STR POD SOCK BOOT</h1>
+        <div class="hero-code" id="heroCode">STR-M-01 &bull; $20 USD</div>
+        <p class="hero-desc" id="heroDesc">
+          ERGONOMIC COMPRESSION KNIT SOCK BOOT. DUAL-POD TRACTION SYSTEM. ULTRALIGHT PACKABLE DESIGN.
+        </p>
+        <div class="size-selector-group">
+          <div class="selector-label">SELECT SIZE:</div>
+          <div class="size-buttons" id="heroSizeButtons">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="yzy-buy-btn" id="heroBuyBtn">ADD TO BAG &mdash; $20</button>
+          <button class="yzy-inspect-btn" id="heroInspectBtn">DETAILS / SPECS</button>
+        </div>
+        <div class="spec-list" id="heroSpecs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-visual-card" id="heroVisualCard">
+          <div class="visual-badge">STRCT 01</div>
+          <div class="visual-wrapper" id="heroVisualContainer">
+            <!-- Injected dynamically -->
+          </div>
+          <div class="hero-stamp">TAP TO EXPAND &plus;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION DIVIDER -->
+    <div class="brutalist-divider">
+      <span id="gridSectionLabel">CATALOG / ACTIVE DIVISION</span>
+      <span class="live-clock" id="liveClock">00:00:00 UTC</span>
+    </div>
+
+    <!-- PRODUCT FIRST GRID -->
+    <section class="products-grid" id="productsGrid">
+      <!-- Injected by app.js strictly filtered by MALE / FEMALE -->
+    </section>
+  </main>
+
+  <!-- QUICK VIEW / PRODUCT DETAILS MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-window">
+      <button class="modal-close-btn" id="modalCloseBtn">&times; CLOSE</button>
+      <div class="modal-body" id="modalContent">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE OUT CART DRAWER -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <div class="cart-title">YOUR BAG (<span id="cartDrawerCount">0</span>)</div>
+      <button class="cart-close-btn" id="cartCloseBtn">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItemsContainer">
+      <div class="empty-cart-msg">YOUR BAG IS EMPTY.</div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-subtotal">
+        <span>SUBTOTAL</span>
+        <span id="cartSubtotalPrice">$0.00</span>
+      </div>
+      <div class="cart-notice">WORLDWIDE COURIER DISPATCH &bull; TAXES CALCULATED AT CHECKOUT</div>
+      <button class="checkout-btn" id="checkoutBtn" onclick="handleCheckout()">PROCEED TO CHECKOUT</button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM FOOTER -->
+  <footer class="yzy-footer">
+    <div class="footer-left">
+      <div class="footer-title">STRCT SUPPLY &copy; 2026</div>
+      <div class="footer-sub">ALL RIGHTS RESERVED. MINIMALIST PRODUCT ARCHIVE.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#heroProductSection">TERMS</a>
+      <a href="#heroProductSection">PRIVACY</a>
+      <a href="#heroProductSection">SIZING MATRIX</a>
+      <a href="#heroProductSection">SUPPORT</a>
+    </div>
+  </footer>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>
