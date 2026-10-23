@@ -324,12 +324,26 @@ function getProductSvg(type) {
 // State
 let cart = [];
 let activeGender = 'MALE'; // Exclusively 'MALE' or 'FEMALE'
+let liveProducts = [];
 const selectedSizes = {};
 
-// Default selected sizes
-PRODUCTS.forEach(p => {
-  selectedSizes[p.id] = p.defaultSize || p.sizes[0];
-});
+// Load live products from storeService
+async function syncCatalogFromStore() {
+  if (window.storeService) {
+    liveProducts = await window.storeService.getProducts();
+  } else {
+    liveProducts = PRODUCTS;
+  }
+
+  liveProducts.forEach(p => {
+    if (!selectedSizes[p.id]) {
+      selectedSizes[p.id] = p.defaultSize || (p.sizes && p.sizes[0]);
+    }
+  });
+
+  renderHeroForCurrentGender();
+  renderGrid();
+}
 
 // Update Gender Toggle State
 function updateGenderBadges() {
@@ -351,11 +365,14 @@ function updateGenderBadges() {
 
 // Render Hero according to gender
 function renderHeroForCurrentGender() {
+  const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
   const featured = activeGender === 'MALE' 
-    ? PRODUCTS.find(p => p.id === 'str-01-pod')
-    : PRODUCTS.find(p => p.id === 'str-06-crop-hoodie');
+    ? catalog.find(p => p.id === 'str-01-pod')
+    : catalog.find(p => p.id === 'str-06-crop-hoodie');
 
   if (!featured) return;
+
+  const isSoldOut = !featured.inStock || (featured.stock <= 0);
 
   const heroTag = document.getElementById('heroTag');
   const heroTitle = document.getElementById('heroTitle');
@@ -368,17 +385,30 @@ function renderHeroForCurrentGender() {
 
   if (heroTag) heroTag.textContent = `${activeGender} // RELEASE 01`;
   if (heroTitle) heroTitle.textContent = featured.name;
-  if (heroCode) heroCode.textContent = `${featured.code} • ${featured.currency}${featured.price} USD`;
+  if (heroCode) heroCode.textContent = `${featured.code} • ${featured.currency}${featured.price} USD${isSoldOut ? ' [SOLD OUT]' : ''}`;
   if (heroDesc) heroDesc.textContent = featured.description;
   if (heroVisualContainer) heroVisualContainer.innerHTML = getProductSvg(featured.svgType);
-  if (heroBuyBtn) heroBuyBtn.textContent = `ADD TO BAG — ${featured.currency}${featured.price}`;
+  
+  if (heroBuyBtn) {
+    if (isSoldOut) {
+      heroBuyBtn.textContent = `OUT OF STOCK`;
+      heroBuyBtn.disabled = true;
+      heroBuyBtn.style.opacity = '0.4';
+      heroBuyBtn.style.cursor = 'not-allowed';
+    } else {
+      heroBuyBtn.textContent = `ADD TO BAG — ${featured.currency}${featured.price}`;
+      heroBuyBtn.disabled = false;
+      heroBuyBtn.style.opacity = '1';
+      heroBuyBtn.style.cursor = 'pointer';
+    }
+  }
 
   if (heroSpecs) {
-    heroSpecs.innerHTML = featured.details.slice(0, 3).map(d => `<div>• ${d}</div>`).join('');
+    heroSpecs.innerHTML = (featured.details || []).slice(0, 3).map(d => `<div>• ${d}</div>`).join('');
   }
 
   if (heroSizeButtons) {
-    heroSizeButtons.innerHTML = featured.sizes.map(size => {
+    heroSizeButtons.innerHTML = (featured.sizes || []).map(size => {
       const active = selectedSizes[featured.id] === size ? 'active' : '';
       return `<button class="size-btn ${active}" onclick="selectHeroSize('${featured.id}', '${size}')">${size}</button>`;
     }).join('');
@@ -404,16 +434,18 @@ function renderGrid() {
   const grid = document.getElementById('productsGrid');
   if (!grid) return;
 
-  const filtered = PRODUCTS.filter(p => p.gender === activeGender);
+  const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
+  const filtered = catalog.filter(p => p.gender === activeGender);
 
   grid.innerHTML = filtered.map(product => {
     const isSelected = (size) => (selectedSizes[product.id] === size) ? 'selected' : '';
+    const isSoldOut = !product.inStock || (product.stock <= 0);
 
     return `
-      <article class="product-card" id="card-${product.id}">
+      <article class="product-card ${isSoldOut ? 'sold-out-card' : ''}" id="card-${product.id}">
         <div class="card-top">
           <span>${product.code}</span>
-          <span>${product.gender}</span>
+          <span>${isSoldOut ? '<span style="color:#ff334b; font-weight:700;">SOLD OUT</span>' : product.gender}</span>
         </div>
         <div class="card-visual-area" onclick="openProductModal('${product.id}')">
           ${getProductSvg(product.svgType)}
@@ -426,7 +458,7 @@ function renderGrid() {
           <div class="card-colorway">${product.colorway} • ${product.season}</div>
           
           <div class="card-sizes-row">
-            ${product.sizes.map(size => `
+            ${(product.sizes || []).map(size => `
               <button 
                 class="card-size-chip ${isSelected(size)}" 
                 onclick="selectProductSize('${product.id}', '${size}')"
@@ -437,8 +469,12 @@ function renderGrid() {
           </div>
 
           <div class="card-actions">
-            <button class="card-buy-btn" onclick="addToCart('${product.id}')">
-              ADD TO BAG
+            <button 
+              class="card-buy-btn" 
+              onclick="addToCart('${product.id}')"
+              ${isSoldOut ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}
+            >
+              ${isSoldOut ? 'SOLD OUT' : 'ADD TO BAG'}
             </button>
             <button class="card-info-btn" onclick="openProductModal('${product.id}')">
               INFO +
@@ -480,8 +516,14 @@ function setupGenderSwitch() {
 
 // Cart Mechanics
 window.addToCart = function(productId, chosenSize = null) {
-  const product = PRODUCTS.find(p => p.id === productId);
+  const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
+  const product = catalog.find(p => p.id === productId);
   if (!product) return;
+
+  if (!product.inStock || (product.stock <= 0)) {
+    alert("Item is currently out of stock.");
+    return;
+  }
 
   const size = chosenSize || selectedSizes[productId] || product.sizes[0];
   const existingIndex = cart.findIndex(item => item.id === productId && item.size === size);
@@ -545,25 +587,62 @@ function closeCart() {
   document.getElementById('cartBackdrop').classList.remove('open');
 }
 
+// Open / Close Checkout Dialog
 window.handleCheckout = function() {
   if (cart.length === 0) {
     alert("YOUR BAG IS EMPTY");
     return;
   }
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  alert(`ORDER PROCESSED.\nTOTAL: $${total} USD\nDISPATCHING VIA STRCT GLOBAL COURIER.`);
+  document.getElementById('checkoutTotalVal').textContent = `$${total.toFixed(2)} USD`;
+  closeCart();
+  document.getElementById('checkoutBackdrop').classList.add('open');
+};
+
+function closeCheckout() {
+  document.getElementById('checkoutBackdrop').classList.remove('open');
+}
+
+window.submitCustomerOrder = async function(e) {
+  e.preventDefault();
+  const name = document.getElementById('custName').value;
+  const email = document.getElementById('custEmail').value;
+  const address = document.getElementById('custAddress').value;
+  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  const orderItems = cart.map(item => ({
+    id: item.id,
+    code: item.code,
+    name: item.name,
+    size: item.size,
+    price: item.price,
+    qty: item.quantity
+  }));
+
+  if (window.storeService) {
+    const order = await window.storeService.createOrder({
+      customer: { name, email, address },
+      items: orderItems,
+      total
+    });
+    alert(`ORDER ${order.id} CONFIRMED!\nTotal: $${total} USD\nInventory deducted and recorded in Admin Dashboard.`);
+  }
+
   cart = [];
   updateCartUI();
-  closeCart();
+  closeCheckout();
+  await syncCatalogFromStore();
 };
 
 // Modal Mechanics
 window.openProductModal = function(productId) {
-  const product = PRODUCTS.find(p => p.id === productId);
+  const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
+  const product = catalog.find(p => p.id === productId);
   if (!product) return;
 
   const modalBody = document.getElementById('modalContent');
   const size = selectedSizes[productId] || product.sizes[0];
+  const isSoldOut = !product.inStock || (product.stock <= 0);
 
   modalBody.innerHTML = `
     <div class="modal-grid">
@@ -571,19 +650,19 @@ window.openProductModal = function(productId) {
         ${getProductSvg(product.svgType)}
       </div>
       <div class="modal-details-col">
-        <div class="modal-code">${product.code} • ${product.gender} • ${product.season}</div>
+        <div class="modal-code">${product.code} • ${product.gender} • ${product.season} ${isSoldOut ? '• [SOLD OUT]' : ''}</div>
         <h2 class="modal-title">${product.name}</h2>
         <div class="modal-price">${product.currency}${product.price} USD</div>
         <p class="modal-desc">${product.description}</p>
         
         <div class="modal-specs-list">
-          ${product.details.map(d => `<div>• ${d}</div>`).join('')}
+          ${(product.details || []).map(d => `<div>• ${d}</div>`).join('')}
         </div>
 
         <div class="size-selector-group">
           <div class="selector-label">AVAILABLE SIZES:</div>
           <div class="size-buttons">
-            ${product.sizes.map(s => `
+            ${(product.sizes || []).map(s => `
               <button 
                 class="size-btn ${s === size ? 'active' : ''}"
                 onclick="selectProductSize('${product.id}', '${s}'); openProductModal('${product.id}')"
@@ -594,8 +673,13 @@ window.openProductModal = function(productId) {
           </div>
         </div>
 
-        <button class="yzy-buy-btn" style="margin-top: 16px;" onclick="addToCart('${product.id}'); closeModal();">
-          ADD TO BAG — ${product.currency}${product.price}
+        <button 
+          class="yzy-buy-btn" 
+          style="margin-top: 16px; ${isSoldOut ? 'opacity:0.4; cursor:not-allowed;' : ''}" 
+          onclick="${isSoldOut ? '' : `addToCart('${product.id}'); closeModal();`}"
+          ${isSoldOut ? 'disabled' : ''}
+        >
+          ${isSoldOut ? 'OUT OF STOCK' : `ADD TO BAG — ${product.currency}${product.price}`}
         </button>
       </div>
     </div>
@@ -618,10 +702,10 @@ function updateClock() {
 }
 
 // Init Event Listeners
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   setupGenderSwitch();
   updateGenderBadges();
-  renderGrid();
+  await syncCatalogFromStore();
   setInterval(updateClock, 1000);
   updateClock();
 
@@ -639,10 +723,25 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
   document.getElementById('cartBackdrop').addEventListener('click', closeCart);
 
+  // Checkout modal
+  const chkClose = document.getElementById('checkoutCloseBtn');
+  if (chkClose) chkClose.addEventListener('click', closeCheckout);
+  const chkBackdrop = document.getElementById('checkoutBackdrop');
+  if (chkBackdrop) {
+    chkBackdrop.addEventListener('click', (e) => {
+      if (e.target.id === 'checkoutBackdrop') closeCheckout();
+    });
+  }
+
   // Modal close
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   document.getElementById('modalBackdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modalBackdrop') closeModal();
+  });
+
+  // Cross-tab inventory update sync
+  window.addEventListener('strct:inventory-updated', () => {
+    syncCatalogFromStore();
   });
 
   // ESC key
@@ -650,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeCart();
       closeModal();
+      closeCheckout();
     }
   });
 });
