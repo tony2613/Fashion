@@ -282,6 +282,12 @@ const INITIAL_ORDERS = [
   }
 ];
 
+// =========================================================================
+// SUPABASE CLOUD CREDENTIALS — Auto-connected
+// =========================================================================
+const SUPABASE_URL = 'https://gqmbowweuqcavfdtwgik.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxbWJvd3dldXFjYXZmZHR3Z2lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NDg2NzYsImV4cCI6MjEwODMyNDY3Nn0.efK2PCSBx5WRBpcLNl_U2SL79ZpqprIp9U8WKruJcYA';
+
 class StoreService {
   constructor() {
     this.storageKeyProducts = 'STRCT_PRODUCTS_V1';
@@ -292,48 +298,77 @@ class StoreService {
   }
 
   init() {
-    // Check if initial products exist in LocalStorage
+    // Seed LocalStorage as offline fallback
     if (!localStorage.getItem(this.storageKeyProducts)) {
       localStorage.setItem(this.storageKeyProducts, JSON.stringify(INITIAL_CATALOG));
     }
-    // Check if initial orders exist
     if (!localStorage.getItem(this.storageKeyOrders)) {
       localStorage.setItem(this.storageKeyOrders, JSON.stringify(INITIAL_ORDERS));
     }
 
-    // Try initializing Supabase if credentials exist
-    this.initSupabaseFromConfig();
+    // Auto-connect to Supabase using hardcoded production credentials
+    this.initSupabase();
+  }
+
+  initSupabase() {
+    // Wait for the Supabase SDK to be ready on the window
+    const tryConnect = () => {
+      if (window.supabase) {
+        try {
+          this.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          console.log('[STRCT] Supabase Cloud connected. Seeding remote catalog...');
+          this.seedSupabaseIfEmpty();
+        } catch (err) {
+          console.error('[STRCT] Supabase connection failed, running on LocalStorage:', err);
+          this.supabaseClient = null;
+        }
+      } else {
+        // Retry in 200ms if SDK not loaded yet
+        setTimeout(tryConnect, 200);
+      }
+    };
+    tryConnect();
+  }
+
+  // Seed the remote products table if it is empty (first-time setup)
+  async seedSupabaseIfEmpty() {
+    if (!this.supabaseClient) return;
+    try {
+      const { data, error } = await this.supabaseClient
+        .from('products')
+        .select('id')
+        .limit(1);
+      if (!error && (!data || data.length === 0)) {
+        console.log('[STRCT] Remote products table is empty — seeding initial catalog...');
+        const { error: insertErr } = await this.supabaseClient
+          .from('products')
+          .insert(INITIAL_CATALOG);
+        if (insertErr) {
+          console.error('[STRCT] Failed to seed catalog:', insertErr.message);
+        } else {
+          console.log('[STRCT] Catalog seeded successfully into Supabase.');
+        }
+      }
+    } catch (e) {
+      console.warn('[STRCT] Seed check failed:', e);
+    }
   }
 
   getSupabaseConfig() {
-    const raw = localStorage.getItem(this.storageKeyConfig);
-    if (raw) {
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        return { url: '', anonKey: '', enabled: false };
-      }
-    }
-    return { url: '', anonKey: '', enabled: false };
+    return { url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, enabled: true };
   }
 
   saveSupabaseConfig(url, anonKey, enabled = true) {
+    // Persist override if user wants to switch project
     localStorage.setItem(this.storageKeyConfig, JSON.stringify({ url, anonKey, enabled }));
-    this.initSupabaseFromConfig();
-  }
-
-  initSupabaseFromConfig() {
-    const config = this.getSupabaseConfig();
-    if (config.enabled && config.url && config.anonKey && window.supabase) {
-      try {
-        this.supabaseClient = window.supabase.createClient(config.url, config.anonKey);
-        console.log("Supabase Cloud Database connected.");
-      } catch (err) {
-        console.error("Failed to initialize Supabase client:", err);
-        this.supabaseClient = null;
+    // Reconnect with new credentials
+    try {
+      if (window.supabase) {
+        this.supabaseClient = window.supabase.createClient(url, anonKey);
+        console.log('[STRCT] Supabase reconnected with new credentials.');
       }
-    } else {
-      this.supabaseClient = null;
+    } catch (err) {
+      console.error('[STRCT] Reconnect failed:', err);
     }
   }
 
