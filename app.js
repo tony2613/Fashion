@@ -2,6 +2,7 @@
 // STRCT PRODUCT CATALOG - STRICTLY MALE & FEMALE DIVIDED
 // =========================================================
 
+// Fallback seed catalog
 const PRODUCTS = [
   // --- MALE COLLECTION ---
   {
@@ -13,9 +14,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "CARBON BLACK",
+    colors: ["CARBON BLACK"],
     sizes: ["1 (US 7-8.5)", "2 (US 9-10.5)", "3 (US 11-13)"],
     defaultSize: "2 (US 9-10.5)",
     inStock: true,
+    stock: 45,
+    status: "Active",
     description: "ERGONOMIC COMPRESSION KNIT SOCK BOOT. DUAL-POD TRACTION SYSTEM. ULTRALIGHT PACKABLE DESIGN.",
     details: [
       "100% REINFORCED STRETCH KNIT UPPER",
@@ -23,7 +27,8 @@ const PRODUCTS = [
       "COLLAPSIBLE TRAVEL SILHOUETTE",
       "MENS UTILITY FIT PROFILE"
     ],
-    svgType: "pods"
+    svgType: "pods",
+    images: []
   },
   {
     id: "str-02-box-tee",
@@ -34,9 +39,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "CONCRETE GREY",
+    colors: ["CONCRETE GREY"],
     sizes: ["1 (M)", "2 (L)", "3 (XL)"],
     defaultSize: "2 (L)",
     inStock: true,
+    stock: 80,
+    status: "Active",
     description: "BOXY WIDE-SHOULDER CREWNECK TEE. EXTREME DROP SEAM ARCHITECTURE. RAW HEM DETAILS.",
     details: [
       "320 GSM HEAVYWEIGHT CARDED COTTON",
@@ -44,7 +52,8 @@ const PRODUCTS = [
       "SEAMLESS TUBULAR TORSO WEAVE",
       "SIGNATURE RELAXED DRAPE"
     ],
-    svgType: "tee"
+    svgType: "tee",
+    images: []
   },
   {
     id: "str-03-hoodie",
@@ -55,9 +64,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "RAW CHARCOAL",
+    colors: ["RAW CHARCOAL"],
     sizes: ["1 (M)", "2 (L)", "3 (XL)"],
     defaultSize: "2 (L)",
     inStock: true,
+    stock: 35,
+    status: "Active",
     description: "DUAL-LAYER REVERSIBLE FLEECE PULLOVER. MINIMALIST DRAWSTRING-FREE OVERSIZED HOOD.",
     details: [
       "2x 450 GSM HEAVYWEIGHT FRENCH TERRY",
@@ -65,7 +77,8 @@ const PRODUCTS = [
       "CONCEALED WAISTLINE HIP POCKETS",
       "COMPACTED RIBBED HEM AND CUFFS"
     ],
-    svgType: "hoodie"
+    svgType: "hoodie",
+    images: []
   },
   {
     id: "str-04-cargo",
@@ -76,9 +89,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "EARTH CLAY",
+    colors: ["EARTH CLAY"],
     sizes: ["1 (30-32)", "2 (33-35)", "3 (36-38)"],
     defaultSize: "2 (33-35)",
     inStock: true,
+    stock: 28,
+    status: "Active",
     description: "WIDE-LEG PARACHUTE TROUSER WITH BUNGEE ANKLE CINCHES AND HIDDEN CARGO STORAGE.",
     details: [
       "MILITARY-GRADE COTTON RIPSTOP",
@@ -86,7 +102,8 @@ const PRODUCTS = [
       "ARTICULATED KNEE DARTS",
       "INTERNAL BUNGEE HEM CORDS"
     ],
-    svgType: "cargo"
+    svgType: "cargo",
+    images: []
   },
   {
     id: "str-05-slide-m",
@@ -97,9 +114,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "DESERT SAND",
+    colors: ["DESERT SAND"],
     sizes: ["8", "9", "10", "11", "12", "13"],
     defaultSize: "10",
     inStock: true,
+    stock: 65,
+    status: "Active",
     description: "MOLDED EVA ARCHITECTURAL SLIDE WITH AGGRESSIVE HORIZONTAL SAWTOOTH TREAD.",
     details: [
       "INJECTED HIGH-DENSITY EVA FOAM",
@@ -107,7 +127,8 @@ const PRODUCTS = [
       "WATER-REPELLENT HYDROPHOBIC SURFACE",
       "ALL-TERRAIN TRACTION RIDGES"
     ],
-    svgType: "slide"
+    svgType: "slide",
+    images: []
   },
 
   // --- FEMALE COLLECTION ---
@@ -120,9 +141,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "RAW CHARCOAL",
+    colors: ["RAW CHARCOAL"],
     sizes: ["0 (XS/S)", "1 (M)", "2 (L)"],
     defaultSize: "1 (M)",
     inStock: true,
+    stock: 32,
+    status: "Active",
     description: "HIGH-RISE CROPPED DOUBLE LAYER FLEECE HOODIE. WIDE VOLUMINOUS SLEEVES AND RAW WAIST HEM.",
     details: [
       "2x 420 GSM DOUBLE-FACED COTTON",
@@ -130,7 +154,8 @@ const PRODUCTS = [
       "EXTENDED DROP SHOULDER VOLUME",
       "DRAWSTRING-FREE MINIMAL HOOD"
     ],
-    svgType: "crop-hoodie"
+    svgType: "crop-hoodie",
+    images: []
   },
   {
     id: "str-07-bodysuit",
@@ -141,9 +166,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "SHADOW ONYX",
+    colors: ["SHADOW ONYX"],
     sizes: ["0 (XS)", "1 (S/M)", "2 (L)"],
     defaultSize: "1 (S/M)",
     inStock: true,
+    stock: 40,
+    status: "Active",
     description: "SECOND-SKIN TECHNICAL SEAMLESS BODYSUIT. CREW COLLAR HIGH-CUT LEG SILHOUETTE.",
     details: [
       "86% POLYAMIDE / 14% ELASTANE",
@@ -151,7 +179,8 @@ const PRODUCTS = [
       "SNAP GUSSET ENCLOSURE",
       "ANTI-SLIP MATTE FINISH"
     ],
-    svgType: "bodysuit"
+    svgType: "bodysuit",
+    images: []
   },
   {
     id: "str-08-cycle-short",
@@ -162,9 +191,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "WASHED SLATE",
+    colors: ["WASHED SLATE"],
     sizes: ["0 (XS)", "1 (S/M)", "2 (L)"],
     defaultSize: "1 (S/M)",
     inStock: true,
+    stock: 55,
+    status: "Active",
     description: "HIGH-WAISTED COMPRESSION CYCLING SHORT. WIDE SUPPORTIVE WAISTBAND WITH ZERO FRONT SEAMS.",
     details: [
       "HEAVY-REBOUND PERFORMANCE KNIT",
@@ -172,7 +204,8 @@ const PRODUCTS = [
       "NO DIG-IN RIBBED WAISTBAND",
       "MID-THIGH SCULPTING INSEAM"
     ],
-    svgType: "biker"
+    svgType: "biker",
+    images: []
   },
   {
     id: "str-09-visor",
@@ -183,9 +216,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "MIRRORED OBSIDIAN",
+    colors: ["MIRRORED OBSIDIAN"],
     sizes: ["ONE SIZE"],
     defaultSize: "ONE SIZE",
     inStock: true,
+    stock: 18,
+    status: "Active",
     description: "SEAMLESS FRAMELESS POLYCARBONATE CURVED EYE SHIELD. ULTRA-FLEXIBLE TEMPLE WRAP.",
     details: [
       "100% UV400 MIRRORED POLYCARBONATE",
@@ -193,7 +229,8 @@ const PRODUCTS = [
       "HYDROPHOBIC OLEOPHOBIC COATING",
       "INCLUDES PROTECTIVE HARD SLEEVE"
     ],
-    svgType: "shades"
+    svgType: "shades",
+    images: []
   },
   {
     id: "str-10-slide-f",
@@ -204,9 +241,12 @@ const PRODUCTS = [
     currency: "$",
     season: "STRCT 01",
     colorway: "CHALK ASH",
+    colors: ["CHALK ASH"],
     sizes: ["5", "6", "7", "8", "9", "10"],
     defaultSize: "7",
     inStock: true,
+    stock: 50,
+    status: "Active",
     description: "SCULPTED INJECTED FOAM PLATFORM SLIDE WITH CHUNKY SAWTOOTH UNDERSOLE GEOMETRY.",
     details: [
       "SINGLE-MOLD INJECTED EVA FOAM",
@@ -214,10 +254,10 @@ const PRODUCTS = [
       "AGGRESSIVE HORIZONTAL TRACTION",
       "ULTRA-LIGHTWEIGHT CUSHION"
     ],
-    svgType: "slide"
+    svgType: "slide",
+    images: []
   }
 ];
-
 
 // SVG Renderer for raw brutalist product styling
 function getProductSvg(type) {
@@ -317,15 +357,52 @@ function getProductSvg(type) {
         </svg>`;
 
     default:
-      return '';
+      return `
+        <svg viewBox="0 0 400 400" class="product-visual-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="200" cy="355" rx="130" ry="16" fill="#000" opacity="0.5" filter="blur(10px)" />
+          <rect x="120" y="100" width="160" height="220" rx="4" fill="#181818" stroke="#333" stroke-width="2" />
+          <text x="200" y="215" text-anchor="middle" fill="#666" font-size="12" letter-spacing="4" font-family="monospace">STRCT ARCHIVE</text>
+        </svg>`;
   }
 }
 
+// Visual element renderer: displays uploaded primary image or brutalist SVG
+function renderProductVisual(product, styleClass = 'product-visual-svg') {
+  if (product && (product.primaryImage || (product.images && product.images.length > 0))) {
+    const src = product.primaryImage || product.images[0];
+    return `<img src="${src}" alt="${product.name}" class="${styleClass}" style="width:100%; height:100%; object-fit:contain;" />`;
+  }
+  return getProductSvg(product ? product.svgType : 'tee');
+}
+
 // State
+const CART_STORAGE_KEY = 'STRCT_CART_V1';
 let cart = [];
-let activeGender = 'MALE'; // Exclusively 'MALE' or 'FEMALE'
+let activeGender = 'MALE';
 let liveProducts = [];
 const selectedSizes = {};
+const selectedColors = {};
+
+// Load saved cart from localStorage
+function loadCartFromStorage() {
+  try {
+    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    if (saved) {
+      cart = JSON.parse(saved);
+      if (!Array.isArray(cart)) cart = [];
+    }
+  } catch {
+    cart = [];
+  }
+}
+
+function saveCartToStorage() {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (e) {
+    console.warn("Could not save cart:", e);
+  }
+}
 
 // Load live products from storeService
 async function syncCatalogFromStore() {
@@ -335,14 +412,21 @@ async function syncCatalogFromStore() {
     liveProducts = PRODUCTS;
   }
 
+  // Filter out Draft and Archived products for storefront
+  liveProducts = liveProducts.filter(p => p.status === 'Active' || p.status === undefined);
+
   liveProducts.forEach(p => {
     if (!selectedSizes[p.id]) {
       selectedSizes[p.id] = p.defaultSize || (p.sizes && p.sizes[0]);
+    }
+    if (!selectedColors[p.id]) {
+      selectedColors[p.id] = (p.colors && p.colors[0]) || p.colorway || '';
     }
   });
 
   renderHeroForCurrentGender();
   renderGrid();
+  updateCartUI();
 }
 
 // Update Gender Toggle State
@@ -359,17 +443,16 @@ function updateGenderBadges() {
     btnFemale.classList.toggle('active', activeGender === 'FEMALE');
   }
 
-  // Update hero according to gender
   renderHeroForCurrentGender();
 }
 
 // Render Hero according to gender
 function renderHeroForCurrentGender() {
   const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
-  const featured = activeGender === 'MALE' 
-    ? catalog.find(p => p.id === 'str-01-pod')
-    : catalog.find(p => p.id === 'str-06-crop-hoodie');
-
+  const filtered = catalog.filter(p => p.gender === activeGender);
+  
+  // Pick first available featured item for division
+  const featured = filtered[0] || catalog[0];
   if (!featured) return;
 
   const isSoldOut = !featured.inStock || (featured.stock <= 0);
@@ -383,11 +466,13 @@ function renderHeroForCurrentGender() {
   const heroBuyBtn = document.getElementById('heroBuyBtn');
   const heroSpecs = document.getElementById('heroSpecs');
 
-  if (heroTag) heroTag.textContent = `${activeGender} // RELEASE 01`;
+  if (heroTag) heroTag.textContent = `${activeGender} // ${featured.category || 'RELEASE 01'}`;
   if (heroTitle) heroTitle.textContent = featured.name;
-  if (heroCode) heroCode.textContent = `${featured.code} • ${featured.currency}${featured.price} USD${isSoldOut ? ' [SOLD OUT]' : ''}`;
+  
+  const priceDisplay = featured.salePrice ? `${featured.currency}${featured.salePrice} USD (WAS ${featured.currency}${featured.price})` : `${featured.currency}${featured.price} USD`;
+  if (heroCode) heroCode.textContent = `${featured.code} • ${priceDisplay}${isSoldOut ? ' [SOLD OUT]' : ''}`;
   if (heroDesc) heroDesc.textContent = featured.description;
-  if (heroVisualContainer) heroVisualContainer.innerHTML = getProductSvg(featured.svgType);
+  if (heroVisualContainer) heroVisualContainer.innerHTML = renderProductVisual(featured);
   
   if (heroBuyBtn) {
     if (isSoldOut) {
@@ -396,7 +481,8 @@ function renderHeroForCurrentGender() {
       heroBuyBtn.style.opacity = '0.4';
       heroBuyBtn.style.cursor = 'not-allowed';
     } else {
-      heroBuyBtn.textContent = `ADD TO BAG — ${featured.currency}${featured.price}`;
+      const activePrice = featured.salePrice || featured.price;
+      heroBuyBtn.textContent = `ADD TO BAG — ${featured.currency}${activePrice}`;
       heroBuyBtn.disabled = false;
       heroBuyBtn.style.opacity = '1';
       heroBuyBtn.style.cursor = 'pointer';
@@ -414,7 +500,6 @@ function renderHeroForCurrentGender() {
     }).join('');
   }
 
-  // Store active hero ID
   window.currentHeroId = featured.id;
 }
 
@@ -437,9 +522,15 @@ function renderGrid() {
   const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
   const filtered = catalog.filter(p => p.gender === activeGender);
 
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; font-family: var(--font-mono); font-size: 13px; color: #666;">NO ACTIVE PRODUCTS FOUND IN ${activeGender} DIVISION.</div>`;
+    return;
+  }
+
   grid.innerHTML = filtered.map(product => {
-    const isSelected = (size) => (selectedSizes[product.id] === size) ? 'selected' : '';
+    const isSelectedSize = (size) => (selectedSizes[product.id] === size) ? 'selected' : '';
     const isSoldOut = !product.inStock || (product.stock <= 0);
+    const activePrice = product.salePrice || product.price;
 
     return `
       <article class="product-card ${isSoldOut ? 'sold-out-card' : ''}" id="card-${product.id}">
@@ -448,19 +539,19 @@ function renderGrid() {
           <span>${isSoldOut ? '<span style="color:#ff334b; font-weight:700;">SOLD OUT</span>' : product.gender}</span>
         </div>
         <div class="card-visual-area" onclick="openProductModal('${product.id}')">
-          ${getProductSvg(product.svgType)}
+          ${renderProductVisual(product)}
         </div>
         <div class="card-info">
           <div class="card-header-line">
             <h3 class="card-title">${product.name}</h3>
-            <span class="card-price">${product.currency}${product.price}</span>
+            <span class="card-price">${product.currency}${activePrice}</span>
           </div>
-          <div class="card-colorway">${product.colorway} • ${product.season}</div>
+          <div class="card-colorway">${product.colorway || (product.colors && product.colors.join(' / ')) || 'MONO'} &bull; ${product.season || 'STRCT 01'}</div>
           
           <div class="card-sizes-row">
             ${(product.sizes || []).map(size => `
               <button 
-                class="card-size-chip ${isSelected(size)}" 
+                class="card-size-chip ${isSelectedSize(size)}" 
                 onclick="selectProductSize('${product.id}', '${size}')"
               >
                 ${size}
@@ -486,10 +577,14 @@ function renderGrid() {
   }).join('');
 }
 
-// Size Selection helper
 window.selectProductSize = function(productId, size) {
   selectedSizes[productId] = size;
   renderGrid();
+};
+
+window.selectProductColor = function(productId, color) {
+  selectedColors[productId] = color;
+  openProductModal(productId);
 };
 
 // Gender Switcher setup
@@ -515,7 +610,7 @@ function setupGenderSwitch() {
 }
 
 // Cart Mechanics
-window.addToCart = function(productId, chosenSize = null) {
+window.addToCart = function(productId, chosenSize = null, chosenColor = null) {
   const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
   const product = catalog.find(p => p.id === productId);
   if (!product) return;
@@ -525,26 +620,51 @@ window.addToCart = function(productId, chosenSize = null) {
     return;
   }
 
-  const size = chosenSize || selectedSizes[productId] || product.sizes[0];
-  const existingIndex = cart.findIndex(item => item.id === productId && item.size === size);
+  const size = chosenSize || selectedSizes[productId] || (product.sizes && product.sizes[0]);
+  if (!size && product.sizes && product.sizes.length > 0) {
+    alert("Please select a size first.");
+    return;
+  }
+
+  const color = chosenColor || selectedColors[productId] || (product.colors && product.colors[0]) || product.colorway || 'MONO';
+  const effectivePrice = product.salePrice || product.price;
+
+  const existingIndex = cart.findIndex(item => item.id === productId && item.size === size && item.color === color);
 
   if (existingIndex > -1) {
     cart[existingIndex].quantity += 1;
   } else {
     cart.push({
       ...product,
+      price: effectivePrice,
       size,
+      color,
       quantity: 1,
-      cartItemId: `${productId}-${size}-${Date.now()}`
+      cartItemId: `${productId}-${size}-${color}-${Date.now()}`
     });
   }
 
+  saveCartToStorage();
   updateCartUI();
   openCart();
 };
 
+window.updateCartQuantity = function(cartItemId, delta) {
+  const index = cart.findIndex(item => item.cartItemId === cartItemId);
+  if (index === -1) return;
+
+  cart[index].quantity += delta;
+  if (cart[index].quantity <= 0) {
+    cart.splice(index, 1);
+  }
+
+  saveCartToStorage();
+  updateCartUI();
+};
+
 window.removeFromCart = function(cartItemId) {
   cart = cart.filter(item => item.cartItemId !== cartItemId);
+  saveCartToStorage();
   updateCartUI();
 };
 
@@ -552,11 +672,18 @@ function updateCartUI() {
   const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  document.getElementById('cartCount').textContent = totalCount;
-  document.getElementById('cartDrawerCount').textContent = totalCount;
-  document.getElementById('cartSubtotalPrice').textContent = `$${totalPrice.toFixed(2)}`;
+  const cartBadge = document.getElementById('cartCount');
+  if (cartBadge) cartBadge.textContent = totalCount;
+  
+  const drawerCount = document.getElementById('cartDrawerCount');
+  if (drawerCount) drawerCount.textContent = totalCount;
+  
+  const subtotalEl = document.getElementById('cartSubtotalPrice');
+  if (subtotalEl) subtotalEl.textContent = `$${totalPrice.toFixed(2)}`;
 
   const itemsContainer = document.getElementById('cartItemsContainer');
+  if (!itemsContainer) return;
+
   if (cart.length === 0) {
     itemsContainer.innerHTML = '<div class="empty-cart-msg">YOUR BAG IS EMPTY.</div>';
     return;
@@ -565,12 +692,17 @@ function updateCartUI() {
   itemsContainer.innerHTML = cart.map(item => `
     <div class="cart-item">
       <div class="cart-item-visual">
-        ${getProductSvg(item.svgType)}
+        ${renderProductVisual(item)}
       </div>
       <div class="cart-item-details">
         <div class="cart-item-title">${item.name}</div>
-        <div class="cart-item-meta">${item.gender} • SIZE: ${item.size} • QTY: ${item.quantity}</div>
-        <div class="cart-item-price">${item.currency}${item.price * item.quantity}</div>
+        <div class="cart-item-meta">${item.gender} &bull; SIZE: ${item.size}${item.color ? ` &bull; COLOUR: ${item.color}` : ''}</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+          <button onclick="updateCartQuantity('${item.cartItemId}', -1)" style="background:#222; border:1px solid #444; color:#fff; width:22px; height:22px; font-size:12px; cursor:pointer;">&minus;</button>
+          <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:#fff;">${item.quantity}</span>
+          <button onclick="updateCartQuantity('${item.cartItemId}', 1)" style="background:#222; border:1px solid #444; color:#fff; width:22px; height:22px; font-size:12px; cursor:pointer;">&plus;</button>
+          <div class="cart-item-price" style="margin-left:auto;">${item.currency}${item.price * item.quantity}</div>
+        </div>
       </div>
       <button class="cart-item-remove" onclick="removeFromCart('${item.cartItemId}')" title="Remove">&times;</button>
     </div>
@@ -587,7 +719,7 @@ function closeCart() {
   document.getElementById('cartBackdrop').classList.remove('open');
 }
 
-// Open / Close Checkout Dialog
+// Checkout Dialog
 window.handleCheckout = function() {
   if (cart.length === 0) {
     alert("YOUR BAG IS EMPTY");
@@ -615,6 +747,7 @@ window.submitCustomerOrder = async function(e) {
     code: item.code,
     name: item.name,
     size: item.size,
+    color: item.color,
     price: item.price,
     qty: item.quantity
   }));
@@ -629,35 +762,79 @@ window.submitCustomerOrder = async function(e) {
   }
 
   cart = [];
+  saveCartToStorage();
   updateCartUI();
   closeCheckout();
   await syncCatalogFromStore();
 };
 
-// Modal Mechanics
+// Details / Quick View Modal
 window.openProductModal = function(productId) {
   const catalog = liveProducts.length > 0 ? liveProducts : PRODUCTS;
   const product = catalog.find(p => p.id === productId);
   if (!product) return;
 
   const modalBody = document.getElementById('modalContent');
-  const size = selectedSizes[productId] || product.sizes[0];
+  const size = selectedSizes[productId] || (product.sizes && product.sizes[0]);
+  const color = selectedColors[productId] || (product.colors && product.colors[0]) || product.colorway || '';
   const isSoldOut = !product.inStock || (product.stock <= 0);
+  const activePrice = product.salePrice || product.price;
+
+  // Image Gallery / Sizing Chart
+  const images = (product.images && product.images.length > 0) ? product.images : [];
+  const galleryHtml = images.length > 1 ? `
+    <div style="display:flex; gap:6px; margin-top:12px; overflow-x:auto;">
+      ${images.map(imgSrc => `
+        <img src="${imgSrc}" style="width:50px; height:50px; object-fit:cover; border:1px solid #444; cursor:pointer;" onclick="document.getElementById('modalMainImg').src='${imgSrc}'" />
+      `).join('')}
+    </div>
+  ` : '';
+
+  const sizingChartHtml = product.sizingChartImage ? `
+    <div style="margin-top:16px; border-top:1px solid #222; padding-top:12px;">
+      <div style="font-family:var(--font-mono); font-size:11px; color:#888; margin-bottom:6px;">SIZING MATRIX:</div>
+      <img src="${product.sizingChartImage}" alt="Sizing Matrix" style="max-width:100%; max-height:160px; object-fit:contain; border:1px solid #333;" />
+      ${product.sizingInfo ? `<div style="font-size:11px; color:#aaa; margin-top:6px;">${product.sizingInfo}</div>` : ''}
+    </div>
+  ` : (product.sizingInfo ? `
+    <div style="margin-top:16px; border-top:1px solid #222; padding-top:12px; font-size:11px; color:#aaa;">
+      <span style="font-family:var(--font-mono); color:#888;">FIT GUIDE:</span> ${product.sizingInfo}
+    </div>
+  ` : '');
 
   modalBody.innerHTML = `
     <div class="modal-grid">
-      <div class="modal-visual-box">
-        ${getProductSvg(product.svgType)}
+      <div class="modal-visual-box" style="flex-direction:column;">
+        <div id="modalVisualHolder" style="width:100%; display:flex; align-items:center; justify-content:center;">
+          ${product.primaryImage || (images[0]) ? `<img id="modalMainImg" src="${product.primaryImage || images[0]}" style="max-height:320px; max-width:100%; object-fit:contain;" alt="${product.name}" />` : getProductSvg(product.svgType)}
+        </div>
+        ${galleryHtml}
       </div>
       <div class="modal-details-col">
-        <div class="modal-code">${product.code} • ${product.gender} • ${product.season} ${isSoldOut ? '• [SOLD OUT]' : ''}</div>
+        <div class="modal-code">${product.code} &bull; ${product.gender} &bull; ${product.category || 'APPAREL'} ${isSoldOut ? '&bull; [SOLD OUT]' : ''}</div>
         <h2 class="modal-title">${product.name}</h2>
-        <div class="modal-price">${product.currency}${product.price} USD</div>
+        <div class="modal-price">${product.currency}${activePrice} USD ${product.salePrice ? `<span style="text-decoration:line-through; color:#777; font-size:14px;">${product.currency}${product.price}</span>` : ''}</div>
         <p class="modal-desc">${product.description}</p>
         
         <div class="modal-specs-list">
           ${(product.details || []).map(d => `<div>• ${d}</div>`).join('')}
         </div>
+
+        ${(product.colors && product.colors.length > 1) ? `
+          <div class="size-selector-group" style="margin-bottom:12px;">
+            <div class="selector-label">SELECT COLOUR:</div>
+            <div class="size-buttons">
+              ${product.colors.map(c => `
+                <button 
+                  class="size-btn ${c === color ? 'active' : ''}"
+                  onclick="selectProductColor('${product.id}', '${c}')"
+                >
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="size-selector-group">
           <div class="selector-label">AVAILABLE SIZES:</div>
@@ -673,13 +850,15 @@ window.openProductModal = function(productId) {
           </div>
         </div>
 
+        ${sizingChartHtml}
+
         <button 
           class="yzy-buy-btn" 
-          style="margin-top: 16px; ${isSoldOut ? 'opacity:0.4; cursor:not-allowed;' : ''}" 
+          style="margin-top: 20px; ${isSoldOut ? 'opacity:0.4; cursor:not-allowed;' : ''}" 
           onclick="${isSoldOut ? '' : `addToCart('${product.id}'); closeModal();`}"
           ${isSoldOut ? 'disabled' : ''}
         >
-          ${isSoldOut ? 'OUT OF STOCK' : `ADD TO BAG — ${product.currency}${product.price}`}
+          ${isSoldOut ? 'OUT OF STOCK' : `ADD TO BAG — ${product.currency}${activePrice}`}
         </button>
       </div>
     </div>
@@ -703,6 +882,7 @@ function updateClock() {
 
 // Init Event Listeners
 document.addEventListener('DOMContentLoaded', async () => {
+  loadCartFromStorage();
   setupGenderSwitch();
   updateGenderBadges();
   await syncCatalogFromStore();
@@ -710,22 +890,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateClock();
 
   // Hero click
-  document.getElementById('heroBuyBtn').addEventListener('click', buyHeroProduct);
-  document.getElementById('heroInspectBtn').addEventListener('click', () => {
+  const heroBuyBtn = document.getElementById('heroBuyBtn');
+  if (heroBuyBtn) heroBuyBtn.addEventListener('click', buyHeroProduct);
+  
+  const heroInspectBtn = document.getElementById('heroInspectBtn');
+  if (heroInspectBtn) heroInspectBtn.addEventListener('click', () => {
     if (window.currentHeroId) openProductModal(window.currentHeroId);
   });
-  document.getElementById('heroVisualCard').addEventListener('click', () => {
+  
+  const heroVisualCard = document.getElementById('heroVisualCard');
+  if (heroVisualCard) heroVisualCard.addEventListener('click', () => {
     if (window.currentHeroId) openProductModal(window.currentHeroId);
   });
 
   // Cart open/close
-  document.getElementById('cartToggleBtn').addEventListener('click', openCart);
-  document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
-  document.getElementById('cartBackdrop').addEventListener('click', closeCart);
+  const cartToggleBtn = document.getElementById('cartToggleBtn');
+  if (cartToggleBtn) cartToggleBtn.addEventListener('click', openCart);
+  
+  const cartCloseBtn = document.getElementById('cartCloseBtn');
+  if (cartCloseBtn) cartCloseBtn.addEventListener('click', closeCart);
+  
+  const cartBackdrop = document.getElementById('cartBackdrop');
+  if (cartBackdrop) cartBackdrop.addEventListener('click', closeCart);
 
   // Checkout modal
   const chkClose = document.getElementById('checkoutCloseBtn');
   if (chkClose) chkClose.addEventListener('click', closeCheckout);
+  
   const chkBackdrop = document.getElementById('checkoutBackdrop');
   if (chkBackdrop) {
     chkBackdrop.addEventListener('click', (e) => {
@@ -734,10 +925,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Modal close
-  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-    if (e.target.id === 'modalBackdrop') closeModal();
-  });
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+  
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+  }
 
   // Cross-tab inventory update sync
   window.addEventListener('strct:inventory-updated', () => {

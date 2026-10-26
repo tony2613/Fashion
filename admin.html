@@ -33,7 +33,7 @@
         <div class="input-group">
           <input type="password" id="adminPinInput" class="admin-input" placeholder="ACCESS PIN (DEFAULT: 1234)" autofocus autocomplete="current-password" />
         </div>
-        <button type="submit" class="admin-btn-primary">AUTHENTICATE &rarr;</button>
+        <button type="submit" id="authSubmitBtn" class="admin-btn-primary">AUTHENTICATE &rarr;</button>
         <div id="authError" class="auth-error">INVALID CREDENTIALS</div>
         <div class="auth-hint">DEFAULT PIN: <code>1234</code></div>
       </form>
@@ -105,7 +105,8 @@
             <button class="pill-btn" data-filter="FEMALE" onclick="filterGender('FEMALE')">FEMALE</button>
             <button class="pill-btn" data-filter="LOW_STOCK" onclick="filterGender('LOW_STOCK')">LOW STOCK (&le; 10)</button>
           </div>
-          <div class="toolbar-right">
+          <div class="toolbar-right" style="display:flex; gap:8px;">
+            <button class="admin-btn-primary" style="margin-top:0; padding:8px 16px; width:auto;" onclick="openCreateProductModal()">+ NEW PRODUCT</button>
             <button class="admin-btn-secondary" onclick="resetInventoryDefaults()">RESET SEED DATA</button>
           </div>
         </div>
@@ -114,6 +115,7 @@
           <table class="admin-table">
             <thead>
               <tr>
+                <th>PREVIEW</th>
                 <th>SKU</th>
                 <th>PRODUCT NAME</th>
                 <th>DIVISION</th>
@@ -137,7 +139,7 @@
             <input type="text" id="orderSearchInput" class="admin-input-sm" placeholder="SEARCH ORDER ID, CUSTOMER..." oninput="filterOrders()" />
           </div>
           <div class="toolbar-right">
-            <button class="admin-btn-primary" onclick="generateSimulatedOrder()">+ SIMULATE TEST SALE</button>
+            <button class="admin-btn-primary" style="margin-top:0; width:auto;" onclick="generateSimulatedOrder()">+ SIMULATE TEST SALE</button>
           </div>
         </div>
 
@@ -180,16 +182,26 @@ CREATE TABLE IF NOT EXISTS products (
   code TEXT NOT NULL,
   name TEXT NOT NULL,
   gender TEXT NOT NULL,
+  category TEXT DEFAULT 'APPAREL',
   price NUMERIC NOT NULL,
+  sale_price NUMERIC,
   currency TEXT DEFAULT '$',
-  season TEXT,
-  colorway TEXT,
-  sizes JSONB,
+  season TEXT DEFAULT 'STRCT 01',
+  colorway TEXT DEFAULT 'MONO',
+  colors JSONB DEFAULT '[]'::jsonb,
+  sizes JSONB DEFAULT '[]'::jsonb,
   default_size TEXT,
   stock INT DEFAULT 50,
   in_stock BOOLEAN DEFAULT true,
+  status TEXT DEFAULT 'Active',
   description TEXT,
-  details JSONB,
+  details JSONB DEFAULT '[]'::jsonb,
+  images JSONB DEFAULT '[]'::jsonb,
+  primary_image TEXT,
+  sizing_chart_image TEXT,
+  sizing_info TEXT,
+  display_order INT DEFAULT 0,
+  variant_matrix JSONB DEFAULT '[]'::jsonb,
   svg_type TEXT
 );
 
@@ -207,10 +219,14 @@ CREATE TABLE IF NOT EXISTS orders (
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public read products" ON products FOR SELECT USING (true);
-CREATE POLICY "Public read orders" ON orders FOR SELECT USING (true);
-CREATE POLICY "Public insert orders" ON orders FOR INSERT WITH CHECK (true);
-CREATE POLICY "Public update products" ON products FOR UPDATE USING (true);</code></pre>
+CREATE POLICY "Allow public read products" ON products FOR SELECT USING (true);
+CREATE POLICY "Allow public insert products" ON products FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update products" ON products FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete products" ON products FOR DELETE USING (true);
+
+CREATE POLICY "Allow public read orders" ON orders FOR SELECT USING (true);
+CREATE POLICY "Allow public insert orders" ON orders FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update orders" ON orders FOR UPDATE USING (true);</code></pre>
           </div>
 
           <div class="db-connect-box">
@@ -218,7 +234,7 @@ CREATE POLICY "Public update products" ON products FOR UPDATE USING (true);</cod
             <div class="form-row">
               <input type="text" id="cfgSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
               <input type="password" id="cfgSupabaseKey" class="admin-input" placeholder="anon public key (eyJhbG...)" />
-              <button class="admin-btn-primary" onclick="saveCloudDbConfig()">CONNECT DATABASE</button>
+              <button class="admin-btn-primary" style="margin-top:0;" onclick="saveCloudDbConfig()">CONNECT DATABASE</button>
             </div>
           </div>
         </div>
@@ -226,39 +242,152 @@ CREATE POLICY "Public update products" ON products FOR UPDATE USING (true);</cod
     </main>
   </div>
 
-  <!-- EDIT PRODUCT MODAL -->
-  <div id="editProductModal" class="modal-backdrop">
-    <div class="modal-box">
+  <!-- PRODUCT CREATE / EDIT MODAL -->
+  <div id="productFormModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 720px; max-height: 90vh; overflow-y: auto;">
       <div class="modal-header">
-        <h3 id="editModalTitle">EDIT PRODUCT INVENTORY</h3>
-        <button class="modal-close-btn" onclick="closeEditModal()">&times;</button>
+        <h3 id="productModalTitle">CREATE NEW PRODUCT</h3>
+        <button class="modal-close-btn" onclick="closeProductModal()">&times;</button>
       </div>
-      <div class="modal-form">
-        <input type="hidden" id="editProdId" />
-        <div class="form-group">
-          <label>PRODUCT NAME</label>
-          <input type="text" id="editProdName" class="admin-input" />
-        </div>
+      <form id="productForm" onsubmit="handleProductFormSubmit(event)" class="modal-form">
+        <input type="hidden" id="prodFormId" />
+
         <div class="form-grid-2">
           <div class="form-group">
-            <label>UNIT PRICE ($ USD)</label>
-            <input type="number" id="editProdPrice" class="admin-input" min="1" />
+            <label>PRODUCT NAME *</label>
+            <input type="text" id="prodFormName" class="admin-input" required placeholder="e.g. STR OVERSIZED BOX TEE" />
           </div>
           <div class="form-group">
-            <label>STOCK QUANTITY</label>
-            <input type="number" id="editProdStock" class="admin-input" min="0" />
+            <label>SKU / PRODUCT CODE *</label>
+            <input type="text" id="prodFormCode" class="admin-input" required placeholder="e.g. STR-M-06" />
           </div>
         </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>DIVISION *</label>
+            <select id="prodFormGender" class="admin-select" required>
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>CATEGORY</label>
+            <input type="text" id="prodFormCategory" class="admin-input" placeholder="e.g. TOPS, FOOTWEAR" />
+          </div>
+          <div class="form-group">
+            <label>STATUS *</label>
+            <select id="prodFormStatus" class="admin-select">
+              <option value="Active">ACTIVE (PUBLISHED)</option>
+              <option value="Draft">DRAFT (HIDDEN)</option>
+              <option value="Archived">ARCHIVED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>UNIT PRICE ($ USD) *</label>
+            <input type="number" id="prodFormPrice" class="admin-input" min="0" step="0.01" required placeholder="20.00" />
+          </div>
+          <div class="form-group">
+            <label>SALE PRICE (OPTIONAL)</label>
+            <input type="number" id="prodFormSalePrice" class="admin-input" min="0" step="0.01" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>DISPLAY ORDER</label>
+            <input type="number" id="prodFormDisplayOrder" class="admin-input" value="0" />
+          </div>
+        </div>
+
         <div class="form-group">
-          <label>IN STOCK TOGGLE</label>
-          <select id="editProdInStock" class="admin-select">
-            <option value="true">ACTIVE / AVAILABLE</option>
-            <option value="false">OUT OF STOCK / DISABLED</option>
-          </select>
+          <label>PRODUCT DESCRIPTION</label>
+          <textarea id="prodFormDescription" class="admin-input" style="height: 70px; resize: vertical;" placeholder="Brutalist description of the garment..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>SPECIFICATIONS & MATERIALS (ONE PER LINE)</label>
+          <textarea id="prodFormSpecs" class="admin-input" style="height: 70px; resize: vertical;" placeholder="100% HEAVYWEIGHT COTTON&#10;SEAMLESS TUBULAR WEAVE&#10;RAW HEM FINISH"></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>COLOURS (COMMA SEPARATED) *</label>
+            <input type="text" id="prodFormColors" class="admin-input" required placeholder="CARBON BLACK, CONCRETE GREY" oninput="regenerateVariantMatrix()" />
+          </div>
+          <div class="form-group">
+            <label>SIZES (COMMA SEPARATED) *</label>
+            <input type="text" id="prodFormSizes" class="admin-input" required placeholder="1 (S), 2 (M), 3 (L)" oninput="regenerateVariantMatrix()" />
+          </div>
+        </div>
+
+        <!-- VARIANT INVENTORY MATRIX -->
+        <div class="form-group">
+          <label>INVENTORY PER SIZE & COLOUR COMBINATION</label>
+          <div id="variantMatrixContainer" style="border: 1px solid #222; background: #0c0c0c; padding: 12px; max-height: 180px; overflow-y: auto;">
+            <!-- Generated via JS -->
+          </div>
+        </div>
+
+        <!-- PRODUCT IMAGES -->
+        <div class="form-group">
+          <label>PRODUCT IMAGES (UPLOAD MULTIPLE OR PASTE URL)</label>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="file" id="prodImageFileInput" accept="image/*" multiple style="display:none;" onchange="handleImageFileUpload(event)" />
+            <button type="button" class="admin-btn-secondary" onclick="document.getElementById('prodImageFileInput').click()">+ UPLOAD IMAGES</button>
+            <input type="text" id="prodImageUrlInput" class="admin-input" placeholder="Or paste image URL and click add..." style="flex:1;" />
+            <button type="button" class="admin-btn-secondary" onclick="addUrlImage()">ADD URL</button>
+          </div>
+          <div id="productImagesPreview" class="img-preview-grid">
+            <!-- Image previews rendered via JS -->
+          </div>
+        </div>
+
+        <!-- SIZING CHART IMAGE -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>SIZING CHART IMAGE</label>
+            <div style="display:flex; gap:8px;">
+              <input type="file" id="prodSizingChartFileInput" accept="image/*" style="display:none;" onchange="handleSizingChartUpload(event)" />
+              <button type="button" class="admin-btn-secondary" onclick="document.getElementById('prodSizingChartFileInput').click()">UPLOAD CHART</button>
+              <input type="text" id="prodSizingChartUrl" class="admin-input" placeholder="Chart URL..." oninput="previewSizingChart()" />
+            </div>
+            <div id="sizingChartPreview" style="margin-top:8px;"></div>
+          </div>
+          <div class="form-group">
+            <label>SIZING MATRIX NOTES</label>
+            <textarea id="prodFormSizingInfo" class="admin-input" style="height: 60px; resize: vertical;" placeholder="Model is 6'2'' wearing size 2 (L). Fits oversized."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="admin-btn-secondary" onclick="closeProductModal()">CANCEL</button>
+          <button type="submit" id="saveProductBtn" class="admin-btn-primary">SAVE PRODUCT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DATABASE CONFIG MODAL -->
+  <div id="dbConfigModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>DATABASE CONFIGURATION</h3>
+        <button class="modal-close-btn" onclick="closeDbConfigModal()">&times;</button>
+      </div>
+      <div class="modal-form">
+        <p style="font-size:12px; color:#888; margin-bottom:16px;">Configure your Supabase PostgreSQL credentials. LocalStorage persists seamlessly as an offline fallback.</p>
+        <div class="form-group">
+          <label>SUPABASE PROJECT URL</label>
+          <input type="text" id="modalSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label>SUPABASE ANON PUBLIC KEY</label>
+          <input type="password" id="modalSupabaseKey" class="admin-input" placeholder="eyJhbGci..." />
         </div>
         <div class="modal-actions">
-          <button class="admin-btn-secondary" onclick="closeEditModal()">CANCEL</button>
-          <button class="admin-btn-primary" onclick="saveProductEdit()">SAVE CHANGES</button>
+          <button type="button" class="admin-btn-secondary" onclick="closeDbConfigModal()">CANCEL</button>
+          <button type="button" class="admin-btn-primary" onclick="saveModalDbConfig()">SAVE & RECONNECT</button>
         </div>
       </div>
     </div>

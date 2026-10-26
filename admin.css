@@ -61,7 +61,7 @@ body.admin-body {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.15em;
-  color: var(--admin-text-muted);
+  color: #666;
   margin-bottom: 12px;
 }
 
@@ -136,6 +136,11 @@ body.admin-body {
 
 .admin-btn-primary:hover {
   background-color: #e0e0e0;
+}
+
+.admin-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .auth-error {
@@ -414,6 +419,22 @@ body.admin-body {
   color: #fff;
 }
 
+.admin-btn-danger {
+  background-color: #331111;
+  color: #ff6666;
+  border: 1px solid #662222;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-btn-danger:hover {
+  background-color: #551111;
+  color: #fff;
+}
+
 /* --- ADMIN DATA TABLES --- */
 .table-container {
   border: 1px solid var(--admin-border);
@@ -430,50 +451,58 @@ body.admin-body {
 }
 
 .admin-table th {
-  background-color: #0a0a0a;
-  color: var(--admin-text-muted);
+  background-color: #141414;
+  color: #888;
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  padding: 14px 18px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--admin-border);
-  text-transform: uppercase;
 }
 
 .admin-table td {
-  padding: 16px 18px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--admin-border);
-  color: #ddd;
+  vertical-align: middle;
 }
 
-.admin-table tr:hover td {
-  background-color: #161616;
+.admin-table tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .product-code-badge {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: #999;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #1c1c1c;
+  padding: 4px 8px;
+  border: 1px solid var(--admin-border-light);
 }
 
 .gender-tag {
   font-family: var(--font-mono);
-  font-size: 10px;
-  padding: 2px 6px;
-  background: #222;
+  font-size: 11px;
   color: #aaa;
+  border: 1px solid var(--admin-border-light);
+  padding: 2px 8px;
 }
 
 .stock-counter {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
+  border: 1px solid var(--admin-border-light);
+  background: #000;
 }
 
 .stock-val {
+  min-width: 38px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 700;
-  min-width: 28px;
+  color: #fff;
 }
 
 .stock-step-btn {
@@ -519,6 +548,15 @@ body.admin-body {
   border: 1px solid rgba(255, 51, 75, 0.3);
   padding: 3px 8px;
   background: rgba(255, 51, 75, 0.05);
+}
+
+.badge-draft {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #aaa;
+  border: 1px solid #555;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .admin-btn-sm {
@@ -676,6 +714,12 @@ body.admin-body {
   gap: 16px;
 }
 
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
 .modal-actions {
   display: flex;
   gap: 12px;
@@ -686,12 +730,108 @@ body.admin-body {
   flex: 1;
 }
 
+/* Variant Matrix Table */
+.variant-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.variant-matrix-table th {
+  background: #181818;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 8px;
+  text-align: left;
+  border: 1px solid #2a2a2a;
+}
+
+.variant-matrix-table td {
+  padding: 6px 8px;
+  border: 1px solid #222;
+  vertical-align: middle;
+}
+
+.variant-stock-input {
+  width: 70px;
+  background: #000;
+  border: 1px solid #333;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+.img-preview-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.img-preview-thumb {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  border: 1px solid #333;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-preview-thumb .remove-img-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(0,0,0,0.8);
+  color: #ff4444;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.img-preview-thumb.is-primary {
+  border-color: #fff;
+}
+
+.img-preview-thumb .primary-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* Responsive adjustments for Tablets & Phones */
 @media (max-width: 900px) {
   .kpi-strip {
     grid-template-columns: repeat(2, 1fr);
   }
   .form-row {
+    grid-template-columns: 1fr;
+  }
+  .form-grid-3 {
     grid-template-columns: 1fr;
   }
 }
@@ -761,5 +901,8 @@ body.admin-body {
     padding: 20px;
     margin: 10px;
   }
-}
 
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
