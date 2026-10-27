@@ -1,9 +1,14 @@
-// Vercel catch-all entry point for /api/*.
-// Everything else is a static file served from dist/.
+// Shared entry for every /api route.
+//
+// Vercel only matched the catch-all for a single path segment, so requests such
+// as /api/admin/login returned the platform's 404 before reaching the router.
+// Each route now has its own file that re-exports this handler.
 
-import { createApp } from './_lib/app.js';
-import { createNeonRepo } from './_lib/repo.js';
-import { createStorage } from './_lib/storage.js';
+import { createApp } from './app.js';
+import { createNeonRepo } from './repo.js';
+import { createStorage } from './storage.js';
+
+const REQUIRED_ENV = ['DATABASE_URL', 'SESSION_SECRET'];
 
 let cachedApp = null;
 
@@ -43,8 +48,6 @@ function buildApp() {
   return cachedApp;
 }
 
-const REQUIRED_ENV = ['DATABASE_URL', 'SESSION_SECRET'];
-
 export default async function handler(req, res) {
   // Name what is missing. "Database not connected" is what you see when the
   // real problem is an unset SESSION_SECRET, and that wastes an afternoon.
@@ -53,24 +56,7 @@ export default async function handler(req, res) {
     const error = `Missing environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`;
     console.error('[STRCT API] not configured —', error);
     res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({
-      ok: false,
-      database: false,
-      error,
-      missing,
-      // Non-secret deployment facts. If `commit` is not the commit you just
-      // pushed, the URL is serving an older build and that is the real problem.
-      deployment: {
-        env: process.env.VERCEL_ENV || 'unknown',
-        commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || null,
-        branch: process.env.VERCEL_GIT_COMMIT_REF || null,
-        region: process.env.VERCEL_REGION || null,
-        present: Object.fromEntries(
-          ['DATABASE_URL', 'SESSION_SECRET', 'AWS_ACCESS_KEY_ID', 'NEON_FUNCTION_HELLO_BASE_URL']
-            .map(name => [name, Boolean(process.env[name])])
-        )
-      }
-    }));
+    res.end(JSON.stringify({ ok: false, database: false, error, missing }));
     return;
   }
 
