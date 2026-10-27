@@ -27,6 +27,51 @@ const LOGIN_DELAY_MS = 250;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// Brute-force guard for the admin login. Per-instance and in-memory: it does
+// not survive a cold start and does not coordinate across regions, but it
+// turns an unlimited guessing loop into a handful of attempts per window.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 8;
+const loginAttempts = new Map();
+
+function loginThrottleKey(req, email) {
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = String(forwarded || '').split(',')[0].trim() || 'unknown';
+  return `${ip}:${String(email || '').toLowerCase()}`;
+}
+
+function checkLoginThrottle(key) {
+  const now = Date.now();
+  for (const [k, v] of loginAttempts) {
+    if (now - v.firstAt > LOGIN_WINDOW_MS) loginAttempts.delete(k);
+  }
+  const entry = loginAttempts.get(key);
+  if (!entry) return { blocked: false };
+  if (now - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginAttempts.delete(key);
+    return { blocked: false };
+  }
+  if (entry.count >= LOGIN_MAX_ATTEMPTS) {
+    const retryAfter = Math.ceil((LOGIN_WINDOW_MS - (now - entry.firstAt)) / 1000);
+    return { blocked: true, retryAfter };
+  }
+  return { blocked: false };
+}
+
+function recordLoginFailure(key) {
+  const now = Date.now();
+  const entry = loginAttempts.get(key);
+  if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginAttempts.set(key, { count: 1, firstAt: now });
+    return;
+  }
+  entry.count += 1;
+}
+
+function clearLoginFailures(key) {
+  loginAttempts.delete(key);
+}
+
 // Postgres SQLSTATEs raised by place_order(). Without this every rejected
 // checkout looks like a server fault instead of a stock problem.
 function statusForPgCode(code) {
@@ -68,6 +113,13 @@ export function createApp({ repo, storage = null, config }) {
       return sendError(res, 400, 'Email and password are required.');
     }
 
+    const throttleKey = loginThrottleKey(req, email);
+    const throttle = checkLoginThrottle(throttleKey);
+    if (throttle.blocked) {
+      res.setHeader('Retry-After', String(throttle.retryAfter));
+      return sendError(res, 429, `Too many sign-in attempts. Try again in ${Math.ceil(throttle.retryAfter / 60)} minute(s).`);
+    }
+
     // First-run bootstrap: with no staff rows, the account named in the
     // environment is created on first sign-in. No manual SQL needed.
     const staffCount = await repo.countStaff();
@@ -95,9 +147,12 @@ export function createApp({ repo, storage = null, config }) {
 
     // Constant-ish response regardless of which half failed.
     if (!staff || !verifyPassword(password, staff.passwordHash)) {
+      recordLoginFailure(throttleKey);
       await sleep(LOGIN_DELAY_MS);
       return sendError(res, 401, 'Invalid email or password.');
     }
+
+    clearLoginFailures(throttleKey);
 
     const token = createSessionToken({ staffId: staff.id, email: staff.email }, sessionSecret);
     setCookie(res, SESSION_COOKIE, token, sessionCookieOptions);

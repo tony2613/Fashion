@@ -199,6 +199,17 @@ try {
 
   const del = await call('DELETE', '/api/admin/products?id=str-test-1', undefined, { cookie: null });
   check('deleting without a session is refused', del.status === 401, `got ${del.status}`);
+
+  // --- login throttling ---------------------------------------------------
+  const throttleCodes = [];
+  for (let i = 0; i < 9; i += 1) {
+    const attempt = await call('POST', '/api/admin/login', {
+      email: 'throttle-probe@example.com',
+      password: 'definitely-wrong'
+    }, { cookie: null, captureCookie: false });
+    throttleCodes.push(attempt.status);
+  }
+  check('repeated sign-in failures are throttled', throttleCodes.includes(429), throttleCodes.join(','));
 } catch (err) {
   failures += 1;
   console.error('Unexpected failure:', err);
