@@ -328,7 +328,6 @@ function renderOrdersTable() {
     if (order.status === 'CANCELLED') statusBadge = '<span class="badge-soldout">CANCELLED</span>';
 
     const customer = order.customer || {};
-    const allItems = (order.items || []).map(item => `${item.name} x${item.qty || 1}`).join(', ');
 
     return `
       <tr>
