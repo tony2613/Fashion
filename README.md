@@ -1,74 +1,87 @@
 # STRCT Storefront
 
-Static multi-page storefront and admin dashboard, built with Vite and backed by Supabase.
+A static storefront and admin dashboard, backed by **Neon Postgres** through a
+small JSON API that runs on Vercel.
+
+```
+browser  ──►  /api/*  (Vercel functions)  ──►  Neon Postgres
+   │             │
+   │             └── holds DATABASE_URL, signs session cookies
+   └── static HTML/CSS/JS, no database credentials at all
+```
 
 - `/` — storefront (`index.html`, `public/app.js`)
 - `/admin` — admin dashboard (`admin.html`, `public/admin.js`)
-- `public/storeService.js` — the only module that talks to the database
+- `public/storeService.js` — the only file in the browser that talks to the API
+- `api/` — the API; see `api/_lib/app.js` for routes and `api/_lib/repo.js` for every SQL statement
 
-## How the build works
+## Why there is a server
 
-`index.html` and `admin.html` are the two Vite entry points. The three scripts
-live in `public/` on purpose: they are classic scripts that register their
-handlers on `window` so the inline `onclick` attributes in the HTML keep
-working, and Vite only bundles `<script type="module">`. Anything in `public/`
-is copied verbatim into `dist/`, so `dist/app.js`, `dist/admin.js` and
-`dist/storeService.js` exist after a build.
+A browser cannot hold a Postgres connection string — anyone could read it and
+have full write access to your data. So the database lives behind `/api`, and
+the browser only ever sees JSON. Sessions are an HttpOnly cookie signed with
+`SESSION_SECRET`.
 
-This is also the check that matters most: **if those three files are missing
-from `dist/`, the site is serving HTML with no JavaScript.** The previous
-configuration did exactly that.
+That server is also where Stripe webhooks and order emails will go.
+
+## Local development
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # writes dist/
-npm run preview  # serves dist/
+npm run dev      # http://localhost:8787 — in-memory data, no database needed
+npm test         # 33 API checks: auth, pricing, stock, cancellation
 npm run lint
+npm run build    # static output in dist/
+npm run check    # lint + test + build
 ```
 
-## Two modes
+`npm run dev` seeds a few products and one admin:
 
-`storeService` reports its mode, and the UI reflects it honestly:
+- `owner@strct.local` / `strct-dev-password`
+- Override with `STRCT_DEV_EMAIL` and `STRCT_DEV_PASSWORD`.
 
-| Mode | When | Behaviour |
+Set `DATABASE_URL` before `npm run dev` to run against Neon instead of memory.
+
+## Environment variables
+
+| Name | Required | Purpose |
 |---|---|---|
-| `cloud` | Supabase URL + anon key present and the SDK loaded | Everything reads and writes Postgres. RLS decides what the signed-in user may do. |
-| `local` | No Supabase | Data lives in this browser only. **Demo mode** — changes do not reach anyone else. |
+| `DATABASE_URL` | yes | Neon pooled connection string (`postgresql://...?sslmode=require`) |
+| `SESSION_SECRET` | yes | Signs admin session cookies. `openssl rand -base64 32`. Changing it signs everyone out. |
+| `STRCT_ADMIN_EMAIL` | first run | Creates the first admin on first sign-in |
+| `STRCT_ADMIN_PASSWORD` | first run | Password for that account (8+ characters) |
 
-There is no longer a silent fallback from an empty database to a seeded
-catalogue. An empty catalogue renders as empty.
+The two `STRCT_ADMIN_*` variables are only used while the `staff` table is
+empty. Remove them once you have signed in.
 
 ## First-time setup
 
-1. **Run the migration.** Open the Supabase SQL Editor and run
-   [`supabase/schema.sql`](supabase/schema.sql) top to bottom. It creates the
-   tables, drops the old public policies, creates the new ones, adds the
-   `place_order()` function and creates the `product-images` storage bucket.
-2. **Create an admin user.** Supabase → Authentication → Users → Add user.
-   Use a real email and password; that is what `/admin` now signs in with.
-   The old 4-digit PIN is gone.
-3. **Deploy.** Vercel builds with `npm run build` and serves `dist/`
-   (`vercel.json` sets this explicitly). `/admin` rewrites to `admin.html`.
+1. Create a Neon project and copy the **pooled** connection string.
+2. Run the schema once:
 
-## Security model
+   ```bash
+   psql "$DATABASE_URL" -f neon/schema.sql
+   ```
 
-- The anon key in `storeService.js` is public by design. All protection comes
-  from RLS, which is why the policies in `supabase/schema.sql` matter.
-- Anonymous visitors may `SELECT` active products and nothing else. They cannot
-  read orders, write products, change prices or delete rows.
-- Orders are created only by `place_order()`, which runs as the table owner,
-  re-prices every line from the database, checks and decrements stock under a
-  row lock, and writes nothing if any line cannot be satisfied.
-- Admin writes require a Supabase Auth session. Without one, every write
-  raises an error that the dashboard displays.
+3. Add `DATABASE_URL`, `SESSION_SECRET` and the two `STRCT_ADMIN_*` values in
+   Vercel → Settings → Environment Variables.
+4. Deploy, open `/admin`, and sign in with the bootstrap account.
+5. Remove `STRCT_ADMIN_EMAIL` and `STRCT_ADMIN_PASSWORD`, then redeploy.
+
+## How the money-critical paths work
+
+- **Checkout** calls `place_order()` in Postgres. It re-prices every line from
+  the database, locks each product row, and refuses the order if any size
+  cannot be satisfied. The browser cannot send a price.
+- **Cancelling** an order restocks it exactly once, via `set_order_status()`.
+- **Admin writes** require a signed session cookie; the API checks it before
+  every mutation.
+- **Image uploads** are not wired to storage yet. The endpoint says so instead
+  of failing silently; the admin form accepts an image URL in the meantime.
 
 ## Still outstanding before launch
 
-- **Payments.** Checkout records an order; it does not take money. A provider
-  (Stripe, Razorpay, etc.) still has to be chosen and wired in.
-- **Legal pages.** Terms, Privacy, Returns and Shipping currently point at an
-  in-page anchor. The content needs the registered entity, jurisdiction and
-  data-handling details before it can be written.
-- **Order confirmation email.** The UI tells the customer a confirmation will
-  arrive; nothing sends one yet.
+- **Payments.** Checkout records an order; it does not take money.
+- **Object storage** for product image uploads (R2, S3 or Vercel Blob).
+- **Order confirmation email.**
+- **Legal pages** — Terms, Privacy, Returns, Shipping.

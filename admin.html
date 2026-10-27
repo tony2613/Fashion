@@ -17,9 +17,7 @@
   <link rel="apple-touch-icon" href="/admin-icon.svg">
   
   <link rel="stylesheet" href="admin.css">
-  <!-- Supabase CDN (optional cloud link) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="/storeService.js?v=6"></script>
+  <script src="/storeService.js?v=7"></script>
 </head>
 <body class="admin-body">
 
@@ -38,7 +36,7 @@
         </div>
         <button type="submit" id="authSubmitBtn" class="admin-btn-primary">SIGN IN &rarr;</button>
         <div id="authError" class="auth-error">INVALID CREDENTIALS</div>
-        <div class="auth-hint">Admin accounts are created in Supabase &rarr; Authentication &rarr; Users.</div>
+        <div class="auth-hint">Admin accounts are managed in the database. The first one is created from the environment variables on first sign-in.</div>
       </form>
     </div>
   </div>
@@ -52,7 +50,7 @@
         <div class="terminal-tag">STRCT &bull; ADMIN OS</div>
         <div class="terminal-status" id="dbStatusBadge">
           <span class="status-indicator live"></span>
-          <span id="dbStatusText">CHECKING CONNECTION…</span>
+          <span id="dbStatusText">CHECKING CONNECTIONÃ¢â‚¬Â¦</span>
         </div>
       </div>
       <div class="header-center">
@@ -60,7 +58,6 @@
       </div>
       <div class="header-actions">
         <a href="index.html" class="admin-nav-link" target="_blank">&larr; VIEW STOREFRONT</a>
-        <button class="admin-btn-ghost" onclick="openDbConfigModal()">DATABASE CONFIG</button>
         <button class="admin-btn-danger-outline" onclick="lockAdmin()">LOCK</button>
       </div>
     </header>
@@ -94,7 +91,7 @@
       <div class="tab-nav">
         <button class="tab-btn active" id="tabInventoryBtn" onclick="switchTab('inventory')">INVENTORY & CATALOG (<span id="invCountTab">0</span>)</button>
         <button class="tab-btn" id="tabOrdersBtn" onclick="switchTab('orders')">SALES & ORDERS LOG (<span id="ordersCountTab">0</span>)</button>
-        <button class="tab-btn" id="tabSqlBtn" onclick="switchTab('sql')">SUPABASE SETUP & SQL</button>
+        <button class="tab-btn" id="tabSqlBtn" onclick="switchTab('sql')">SETUP &amp; DATA</button>
       </div>
 
       <!-- TAB 1: INVENTORY MANAGEMENT -->
@@ -111,7 +108,6 @@
           </div>
           <div class="toolbar-right" style="display:flex; gap:8px;">
             <button class="admin-btn-primary" style="margin-top:0; padding:8px 16px; width:auto;" onclick="openCreateProductModal()">+ NEW PRODUCT</button>
-            <button class="admin-btn-secondary" onclick="resetInventoryDefaults()">RESET SEED DATA</button>
           </div>
         </div>
 
@@ -143,7 +139,6 @@
             <input type="text" id="orderSearchInput" class="admin-input-sm" placeholder="SEARCH ORDER ID, CUSTOMER..." oninput="filterOrders()" />
           </div>
           <div class="toolbar-right">
-            <button class="admin-btn-primary" style="margin-top:0; width:auto;" onclick="generateSimulatedOrder()">+ SIMULATE TEST SALE</button>
           </div>
         </div>
 
@@ -167,28 +162,21 @@
         </div>
       </section>
 
-      <!-- TAB 3: SUPABASE & DATABASE CONNECTOR -->
+      <!-- TAB 3: SETUP -->
+      <!-- TAB 3: SETUP -->
       <section id="sqlTab" class="tab-panel">
         <div class="docs-container">
           <div class="docs-header">
-            <h3>SUPABASE CLOUD DATABASE INTEGRATION</h3>
-            <p>To connect live production multi-user database sync, create a free project at <a href="https://supabase.com" target="_blank" class="accent-link">supabase.com</a> and run this SQL schema in your <strong>SQL Editor</strong>:</p>
+            <h3>DEPLOYMENT &amp; DATA</h3>
+            <p>This dashboard talks to a small JSON API that holds the Neon connection string. No database credentials exist in the browser.</p>
           </div>
 
           <div class="docs-note">
-            <h4>THE SCHEMA NOW LIVES IN THE REPOSITORY</h4>
-            <p>The database schema, Row Level Security policies and the atomic <code>place_order</code> function are in <code>supabase/schema.sql</code>, so they are versioned and reviewable instead of being copied out of a dashboard.</p>
-            <p>Run that file once in the Supabase SQL Editor. It creates the tables, restricts writes to signed-in administrators, and makes checkout re-price and re-check stock on the server.</p>
-            <p><strong>Never recreate the old policies.</strong> The previous schema allowed public reads on <code>orders</code> and public writes on <code>products</code>, which exposed every customer's name, email and address to anyone holding the anon key that ships in the storefront.</p>
-          </div>
-
-          <div class="db-connect-box">
-            <h4>CONNECT CLOUD INSTANCE</h4>
-            <div class="form-row">
-              <input type="text" id="cfgSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
-              <input type="password" id="cfgSupabaseKey" class="admin-input" placeholder="anon public key (eyJhbG...)" />
-              <button class="admin-btn-primary" style="margin-top:0;" onclick="saveCloudDbConfig()">CONNECT DATABASE</button>
-            </div>
+            <h4>ENVIRONMENT VARIABLES</h4>
+            <p><code>DATABASE_URL</code> &mdash; the Neon pooled connection string.</p>
+            <p><code>SESSION_SECRET</code> &mdash; random string used to sign admin sessions. Changing it signs every admin out.</p>
+            <p><code>STRCT_ADMIN_EMAIL</code> and <code>STRCT_ADMIN_PASSWORD</code> &mdash; create the first admin account on first sign-in. Remove them afterwards.</p>
+            <p>The schema lives in <code>neon/schema.sql</code>. Run it against your database before the first sign-in.</p>
           </div>
         </div>
       </section>
@@ -321,31 +309,6 @@
     </div>
   </div>
 
-  <!-- DATABASE CONFIG MODAL -->
-  <div id="dbConfigModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>DATABASE CONFIGURATION</h3>
-        <button class="modal-close-btn" onclick="closeDbConfigModal()">&times;</button>
-      </div>
-      <div class="modal-form">
-        <p style="font-size:12px; color:#888; margin-bottom:16px;">Configure your Supabase PostgreSQL credentials. LocalStorage persists seamlessly as an offline fallback.</p>
-        <div class="form-group">
-          <label>SUPABASE PROJECT URL</label>
-          <input type="text" id="modalSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
-        </div>
-        <div class="form-group">
-          <label>SUPABASE ANON PUBLIC KEY</label>
-          <input type="password" id="modalSupabaseKey" class="admin-input" placeholder="eyJhbGci..." />
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="admin-btn-secondary" onclick="closeDbConfigModal()">CANCEL</button>
-          <button type="button" class="admin-btn-primary" onclick="saveModalDbConfig()">SAVE & RECONNECT</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="/admin.js?v=6"></script>
+  <script src="/admin.js?v=7"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // =========================================================================
 // STRCT // ADMIN CONTROLLER
 //
-// Authentication is Supabase Auth (email + password). The old 4-digit PIN was
+// Authentication is an email + password session cookie. The old 4-digit PIN was
 // a constant in this file, which meant the dashboard was open to anyone who
 // viewed source. Every write now depends on a real session, and every database
 // error is surfaced instead of being swallowed.
@@ -85,7 +85,7 @@ async function handleAuthSubmit(event) {
     }
   } finally {
     if (submitBtn) {
-      submitBtn.textContent = 'SIGN IN →';
+      submitBtn.textContent = 'SIGN IN â†’';
       submitBtn.disabled = false;
     }
   }
@@ -151,14 +151,15 @@ function switchTab(tabName) {
 async function refreshDashboard() {
   const service = window.storeService;
 
-  if (!service.isCloudConnected()) {
-    const statusText = document.getElementById('dbStatusText');
-    if (statusText) statusText.textContent = 'LOCAL DEMO MODE — DATA STAYS IN THIS BROWSER';
-  } else {
-    const statusText = document.getElementById('dbStatusText');
-    if (statusText) {
+  const statusText = document.getElementById('dbStatusText');
+  if (statusText) {
+    if (!service.isConnected()) {
+      statusText.textContent = service.getMode() === 'degraded'
+        ? 'DATABASE NOT CONFIGURED'
+        : 'API UNREACHABLE';
+    } else {
       const who = service.currentUserEmail();
-      statusText.textContent = who ? `SUPABASE LIVE — ${who}` : 'SUPABASE LIVE — NOT SIGNED IN';
+      statusText.textContent = who ? `LIVE — ${who}` : 'LIVE — NOT SIGNED IN';
     }
   }
 
@@ -167,7 +168,9 @@ async function refreshDashboard() {
     currentOrders = await service.getOrders();
     const metrics = await service.getMetrics();
 
-    clearAlert();
+    // Only clear a previous error; a success message should stay readable.
+    const alertEl = document.getElementById('adminAlert');
+    if (alertEl && alertEl.classList.contains('error')) clearAlert();
 
     const revenueEl = document.getElementById('kpiRevenue');
     if (revenueEl) {
@@ -548,7 +551,7 @@ function closeProductModal() {
 }
 
 // -------------------------------------------------------------------------
-// Images — uploaded to Supabase Storage, never stored as base64
+// Images — uploaded to object storage, never stored as base64
 // -------------------------------------------------------------------------
 async function handleImageFileUpload(event) {
   const files = Array.from(event.target.files || []);
@@ -828,90 +831,9 @@ async function handleProductFormSubmit(event) {
 // -------------------------------------------------------------------------
 // Demo utilities — local mode only
 // -------------------------------------------------------------------------
-async function generateSimulatedOrder() {
-  if (window.storeService.isCloudConnected()) {
-    showAlert('Simulated orders are disabled while the live database is connected, so test data never mixes with real sales.', 'error');
-    return;
-  }
-
-  const customers = [
-    { name: 'Julian Thorne', email: 'j.thorne@archive.co', address: '14 Wardour St, Soho, London' },
-    { name: 'Avery Sterling', email: 'avery@design-lab.io', address: '401 Richmond St, Toronto, ON' },
-    { name: 'Mateo Silva', email: 'mateo@silva-atelier.es', address: 'Carrer de Mallorca 240, Barcelona' }
-  ];
-
-  const available = currentProducts.filter(p => p.stock > 0 && p.status === 'Active');
-  if (available.length === 0) {
-    showAlert('No active products with stock — nothing to simulate.', 'error');
-    return;
-  }
-
-  const product = available[Math.floor(Math.random() * available.length)];
-  const customer = customers[Math.floor(Math.random() * customers.length)];
-  const qty = Math.floor(Math.random() * 2) + 1;
-
-  try {
-    await window.storeService.createOrder({
-      customer,
-      items: [{
-        id: product.id,
-        code: product.code,
-        name: product.name,
-        size: (product.sizes && product.sizes[0]) || 'STD',
-        color: (product.colors && product.colors[0]) || 'MONO',
-        qty
-      }]
-    });
-    await refreshDashboard();
-  } catch (err) {
-    showAlert(describeError(err), 'error');
-  }
-}
-
-function resetInventoryDefaults() {
-  try {
-    if (!confirm('Reset the local demo catalogue and orders to their defaults?')) return;
-    window.storeService.resetToDefault();
-    refreshDashboard();
-  } catch (err) {
-    showAlert(describeError(err), 'error');
-  }
-}
-
 // -------------------------------------------------------------------------
 // Database config modal
 // -------------------------------------------------------------------------
-function openDbConfigModal() {
-  const cfg = window.storeService.getSupabaseConfig();
-  const urlInput = document.getElementById('modalSupabaseUrl');
-  const keyInput = document.getElementById('modalSupabaseKey');
-  if (urlInput) urlInput.value = cfg.url || '';
-  if (keyInput) keyInput.value = cfg.anonKey || '';
-  document.getElementById('dbConfigModal').classList.add('open');
-}
-
-function closeDbConfigModal() {
-  document.getElementById('dbConfigModal').classList.remove('open');
-}
-
-function saveModalDbConfig() {
-  saveCloudDbConfig();
-  closeDbConfigModal();
-}
-
-function saveCloudDbConfig() {
-  const url = document.getElementById('cfgSupabaseUrl').value.trim();
-  const key = document.getElementById('cfgSupabaseKey').value.trim();
-
-  if (!url || !key) {
-    showAlert('Provide both the project URL and the public anon key.', 'error');
-    return;
-  }
-  if (!confirm('Save these database credentials and reload? The page will restart.')) return;
-
-  window.storeService.saveSupabaseConfig(url, key);
-}
-
 // -------------------------------------------------------------------------
 // Init
 // -------------------------------------------------------------------------
@@ -925,11 +847,6 @@ function initDashboard() {
   setInterval(updateAdminClock, 1000);
   updateAdminClock();
 
-  const cfg = window.storeService.getSupabaseConfig();
-  const urlInput = document.getElementById('cfgSupabaseUrl');
-  const keyInput = document.getElementById('cfgSupabaseKey');
-  if (urlInput && cfg.url) urlInput.value = cfg.url;
-  if (keyInput && cfg.anonKey) keyInput.value = cfg.anonKey;
 
   setupTableDelegation();
   refreshDashboard();
@@ -956,12 +873,6 @@ Object.assign(window, {
   previewSizingChart,
   regenerateVariantMatrix,
   handleProductFormSubmit,
-  generateSimulatedOrder,
-  resetInventoryDefaults,
-  openDbConfigModal,
-  closeDbConfigModal,
-  saveModalDbConfig,
-  saveCloudDbConfig
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -972,7 +883,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!service.isCloudConnected()) {
     if (errorEl) {
-      errorEl.textContent = 'NO DATABASE CONNECTED — RUN supabase/schema.sql, THEN RELOAD';
+      errorEl.textContent = 'NO DATABASE CONNECTED — SET DATABASE_URL AND RUN neon/schema.sql';
       errorEl.style.display = 'block';
     }
     document.getElementById('adminEmailInput')?.setAttribute('disabled', 'disabled');
