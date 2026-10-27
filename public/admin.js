@@ -342,8 +342,11 @@ function renderOrdersTable() {
         <td style="font-size: 12px; color: #bbb; line-height: 1.4;">${itemsSummary}</td>
         <td style="font-family: var(--font-mono); font-weight: 700; color: #00e676;">$${Number(order.total || 0).toFixed(2)}</td>
         <td>${statusBadge}</td>
-        <td>
-          <button class="admin-btn-sm" data-order-id="${escapeHtml(order.id)}" data-order-items="${escapeHtml(allItems)}">${order.status === 'FULFILLED' ? 'MARK PENDING' : 'FULFILL'}</button>
+        <td style="white-space:nowrap;">
+          <button class="admin-btn-sm" data-order-id="${escapeHtml(order.id)}">${order.status === 'FULFILLED' ? 'MARK PENDING' : 'FULFILL'}</button>
+          ${order.status === 'CANCELLED'
+            ? ''
+            : `<button class="admin-btn-danger" data-cancel-id="${escapeHtml(order.id)}" title="Cancel and restock">CANCEL</button>`}
         </td>
       </tr>
     `;
@@ -382,6 +385,11 @@ function setupTableDelegation() {
   const ordersBody = document.getElementById('ordersTableBody');
   if (ordersBody) {
     ordersBody.addEventListener('click', async event => {
+      const cancelButton = event.target.closest('[data-cancel-id]');
+      if (cancelButton) {
+        await cancelOrder(cancelButton.dataset.cancelId);
+        return;
+      }
       const button = event.target.closest('[data-order-id]');
       if (!button) return;
       await toggleOrderStatus(button.dataset.orderId);
@@ -424,6 +432,25 @@ async function deleteProductConfirm(id) {
   try {
     await window.storeService.deleteProduct(id);
     showAlert(`Deleted ${label}.`, 'success');
+    await refreshDashboard();
+  } catch (err) {
+    showAlert(describeError(err), 'error');
+  }
+}
+
+async function cancelOrder(orderId) {
+  const order = currentOrders.find(o => o.id === orderId);
+  if (!order) return;
+
+  const summary = order.items.map(i => `${i.qty || 1}x ${i.name} [${i.size || 'STD'}]`).join('\n');
+  const confirmed = confirm(
+    `Cancel ${orderId} and return the stock?\n\n${summary}\n\nThis restocks every item once and cannot be undone from here.`
+  );
+  if (!confirmed) return;
+
+  try {
+    await window.storeService.updateOrderStatus(orderId, 'CANCELLED');
+    showAlert(`Cancelled ${orderId} and restocked the items.`, 'success');
     await refreshDashboard();
   } catch (err) {
     showAlert(describeError(err), 'error');

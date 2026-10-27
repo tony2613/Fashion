@@ -287,9 +287,13 @@ class StoreService {
       this.getProducts({ includeInactive: true })
     ]);
 
-    const totalRevenue = orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-    const totalOrders = orders.length;
-    const totalUnitsSold = orders.reduce(
+    // A cancelled order is not revenue. Keeping it in the totals makes the
+    // dashboard lie about the month.
+    const billable = orders.filter(order => order.status !== 'CANCELLED');
+
+    const totalRevenue = billable.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+    const totalOrders = billable.length;
+    const totalUnitsSold = billable.reduce(
       (sum, order) => sum + (order.items || []).reduce((inner, item) => inner + (Number(item.qty) || 1), 0),
       0
     );
