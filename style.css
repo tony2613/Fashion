@@ -921,3 +921,135 @@ body {
     align-items: flex-start;
   }
 }
+
+/* =========================================================
+   ADDITIONS — storefront states introduced during hardening
+   ========================================================= */
+
+.grid-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 64px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  color: #777;
+  border: 1px dashed #262626;
+}
+
+.sold-out-label {
+  color: #ff334b;
+  font-weight: 700;
+}
+
+.card-price-was {
+  text-decoration: line-through;
+  color: #666;
+  font-size: 11px;
+  margin-right: 6px;
+}
+
+/* Modal */
+.modal-visual-holder {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-main-img {
+  max-height: 320px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.modal-gallery {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.modal-gallery-thumb {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border: 1px solid #444;
+  cursor: pointer;
+}
+
+.modal-gallery-thumb:hover {
+  border-color: #fff;
+}
+
+.modal-price-was {
+  text-decoration: line-through;
+  color: #777;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.modal-sizing {
+  margin-top: 16px;
+  border-top: 1px solid #222;
+  padding-top: 12px;
+  font-size: 11px;
+  color: #aaa;
+}
+
+.modal-sizing img {
+  max-width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  border: 1px solid #333;
+  margin-top: 6px;
+}
+
+.modal-sizing-note {
+  margin-top: 6px;
+  color: #aaa;
+}
+
+.modal-buy-btn {
+  margin-top: 20px;
+  width: 100%;
+}
+
+/* Cart drawer controls */
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cart-item-controls button {
+  background: #222;
+  border: 1px solid #444;
+  color: #fff;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cart-item-controls button:hover {
+  background: #333;
+}
+
+.cart-item-qty {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.card-visual-area {
+  cursor: pointer;
+}
+
+.card-visual-area:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}

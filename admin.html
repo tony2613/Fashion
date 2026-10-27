@@ -14,41 +14,43 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="STRCT Admin">
   <meta name="theme-color" content="#0a0a0a">
-  <link rel="apple-touch-icon" href="public/admin-icon.svg">
+  <link rel="apple-touch-icon" href="/admin-icon.svg">
   
   <link rel="stylesheet" href="admin.css">
-  <!-- Supabase CDN (optional cloud link) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="storeService.js"></script>
+  <script src="/storeService.js?v=7"></script>
 </head>
 <body class="admin-body">
 
-  <!-- ADMIN AUTH GATE / PIN OVERLAY -->
+  <!-- ADMIN AUTH GATE -->
   <div id="authOverlay" class="auth-overlay">
     <div class="auth-box">
       <div class="auth-badge">SECURITY PROTOCOL // ACCESS CONTROL</div>
       <h2 class="auth-title">ADMIN ACCESS</h2>
-      <p class="auth-sub">ENTER PASSCODE TO UNLOCK STRCT CONTROL TERMINAL</p>
+      <p class="auth-sub">SIGN IN WITH YOUR STRCT ADMINISTRATOR ACCOUNT</p>
       <form id="authForm" onsubmit="handleAuthSubmit(event)">
         <div class="input-group">
-          <input type="password" id="adminPinInput" class="admin-input" placeholder="ACCESS PIN (DEFAULT: 1234)" autofocus autocomplete="current-password" />
+          <input type="email" id="adminEmailInput" class="admin-input" placeholder="ADMIN EMAIL" autofocus autocomplete="username" required />
         </div>
-        <button type="submit" id="authSubmitBtn" class="admin-btn-primary">AUTHENTICATE &rarr;</button>
+        <div class="input-group">
+          <input type="password" id="adminPasswordInput" class="admin-input" placeholder="PASSWORD" autocomplete="current-password" required />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="admin-btn-primary">SIGN IN &rarr;</button>
         <div id="authError" class="auth-error">INVALID CREDENTIALS</div>
-        <div class="auth-hint">DEFAULT PIN: <code>1234</code></div>
+        <div class="auth-hint">Admin accounts are managed in the database. The first one is created from the environment variables on first sign-in.</div>
       </form>
     </div>
   </div>
 
   <!-- ADMIN APP WRAPPER -->
   <div id="adminApp" class="admin-app hidden">
+    <div id="adminAlert" class="admin-alert" role="status" aria-live="polite"></div>
     <!-- TOP STATUS HEADER -->
     <header class="admin-header">
       <div class="header-brand">
         <div class="terminal-tag">STRCT &bull; ADMIN OS</div>
         <div class="terminal-status" id="dbStatusBadge">
           <span class="status-indicator live"></span>
-          <span id="dbStatusText">LOCAL STORAGE ACTIVE</span>
+          <span id="dbStatusText">CHECKING CONNECTIONÃ¢â‚¬Â¦</span>
         </div>
       </div>
       <div class="header-center">
@@ -56,7 +58,6 @@
       </div>
       <div class="header-actions">
         <a href="index.html" class="admin-nav-link" target="_blank">&larr; VIEW STOREFRONT</a>
-        <button class="admin-btn-ghost" onclick="openDbConfigModal()">DATABASE CONFIG</button>
         <button class="admin-btn-danger-outline" onclick="lockAdmin()">LOCK</button>
       </div>
     </header>
@@ -90,7 +91,7 @@
       <div class="tab-nav">
         <button class="tab-btn active" id="tabInventoryBtn" onclick="switchTab('inventory')">INVENTORY & CATALOG (<span id="invCountTab">0</span>)</button>
         <button class="tab-btn" id="tabOrdersBtn" onclick="switchTab('orders')">SALES & ORDERS LOG (<span id="ordersCountTab">0</span>)</button>
-        <button class="tab-btn" id="tabSqlBtn" onclick="switchTab('sql')">SUPABASE SETUP & SQL</button>
+        <button class="tab-btn" id="tabSqlBtn" onclick="switchTab('sql')">SETUP &amp; DATA</button>
       </div>
 
       <!-- TAB 1: INVENTORY MANAGEMENT -->
@@ -107,7 +108,6 @@
           </div>
           <div class="toolbar-right" style="display:flex; gap:8px;">
             <button class="admin-btn-primary" style="margin-top:0; padding:8px 16px; width:auto;" onclick="openCreateProductModal()">+ NEW PRODUCT</button>
-            <button class="admin-btn-secondary" onclick="resetInventoryDefaults()">RESET SEED DATA</button>
           </div>
         </div>
 
@@ -139,7 +139,6 @@
             <input type="text" id="orderSearchInput" class="admin-input-sm" placeholder="SEARCH ORDER ID, CUSTOMER..." oninput="filterOrders()" />
           </div>
           <div class="toolbar-right">
-            <button class="admin-btn-primary" style="margin-top:0; width:auto;" onclick="generateSimulatedOrder()">+ SIMULATE TEST SALE</button>
           </div>
         </div>
 
@@ -163,79 +162,21 @@
         </div>
       </section>
 
-      <!-- TAB 3: SUPABASE & DATABASE CONNECTOR -->
+      <!-- TAB 3: SETUP -->
+      <!-- TAB 3: SETUP -->
       <section id="sqlTab" class="tab-panel">
         <div class="docs-container">
           <div class="docs-header">
-            <h3>SUPABASE CLOUD DATABASE INTEGRATION</h3>
-            <p>To connect live production multi-user database sync, create a free project at <a href="https://supabase.com" target="_blank" class="accent-link">supabase.com</a> and run this SQL schema in your <strong>SQL Editor</strong>:</p>
+            <h3>DEPLOYMENT &amp; DATA</h3>
+            <p>This dashboard talks to a small JSON API that holds the Neon connection string. No database credentials exist in the browser.</p>
           </div>
 
-          <div class="code-block-wrapper">
-            <div class="code-header">
-              <span>SUPABASE_SCHEMA.SQL</span>
-              <button class="admin-btn-sm" onclick="copySchemaSql()">COPY SQL</button>
-            </div>
-            <pre id="schemaSqlCode" class="code-block"><code>-- 1. Create Products Table
-CREATE TABLE IF NOT EXISTS products (
-  id TEXT PRIMARY KEY,
-  code TEXT NOT NULL,
-  name TEXT NOT NULL,
-  gender TEXT NOT NULL,
-  category TEXT DEFAULT 'APPAREL',
-  price NUMERIC NOT NULL,
-  sale_price NUMERIC,
-  currency TEXT DEFAULT '$',
-  season TEXT DEFAULT 'STRCT 01',
-  colorway TEXT DEFAULT 'MONO',
-  colors JSONB DEFAULT '[]'::jsonb,
-  sizes JSONB DEFAULT '[]'::jsonb,
-  default_size TEXT,
-  stock INT DEFAULT 50,
-  in_stock BOOLEAN DEFAULT true,
-  status TEXT DEFAULT 'Active',
-  description TEXT,
-  details JSONB DEFAULT '[]'::jsonb,
-  images JSONB DEFAULT '[]'::jsonb,
-  primary_image TEXT,
-  sizing_chart_image TEXT,
-  sizing_info TEXT,
-  display_order INT DEFAULT 0,
-  variant_matrix JSONB DEFAULT '[]'::jsonb,
-  svg_type TEXT
-);
-
--- 2. Create Orders Table
-CREATE TABLE IF NOT EXISTS orders (
-  id TEXT PRIMARY KEY,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  customer JSONB,
-  items JSONB,
-  total NUMERIC NOT NULL,
-  status TEXT DEFAULT 'PROCESSING'
-);
-
--- 3. Enable Public Read & Realtime
-ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Allow public read products" ON products FOR SELECT USING (true);
-CREATE POLICY "Allow public insert products" ON products FOR INSERT WITH CHECK (true);
-CREATE POLICY "Allow public update products" ON products FOR UPDATE USING (true);
-CREATE POLICY "Allow public delete products" ON products FOR DELETE USING (true);
-
-CREATE POLICY "Allow public read orders" ON orders FOR SELECT USING (true);
-CREATE POLICY "Allow public insert orders" ON orders FOR INSERT WITH CHECK (true);
-CREATE POLICY "Allow public update orders" ON orders FOR UPDATE USING (true);</code></pre>
-          </div>
-
-          <div class="db-connect-box">
-            <h4>CONNECT CLOUD INSTANCE</h4>
-            <div class="form-row">
-              <input type="text" id="cfgSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
-              <input type="password" id="cfgSupabaseKey" class="admin-input" placeholder="anon public key (eyJhbG...)" />
-              <button class="admin-btn-primary" style="margin-top:0;" onclick="saveCloudDbConfig()">CONNECT DATABASE</button>
-            </div>
+          <div class="docs-note">
+            <h4>ENVIRONMENT VARIABLES</h4>
+            <p><code>DATABASE_URL</code> &mdash; the Neon pooled connection string.</p>
+            <p><code>SESSION_SECRET</code> &mdash; random string used to sign admin sessions. Changing it signs every admin out.</p>
+            <p><code>STRCT_ADMIN_EMAIL</code> and <code>STRCT_ADMIN_PASSWORD</code> &mdash; create the first admin account on first sign-in. Remove them afterwards.</p>
+            <p>The schema lives in <code>neon/schema.sql</code>. Run it against your database before the first sign-in.</p>
           </div>
         </div>
       </section>
@@ -368,31 +309,6 @@ CREATE POLICY "Allow public update orders" ON orders FOR UPDATE USING (true);</c
     </div>
   </div>
 
-  <!-- DATABASE CONFIG MODAL -->
-  <div id="dbConfigModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>DATABASE CONFIGURATION</h3>
-        <button class="modal-close-btn" onclick="closeDbConfigModal()">&times;</button>
-      </div>
-      <div class="modal-form">
-        <p style="font-size:12px; color:#888; margin-bottom:16px;">Configure your Supabase PostgreSQL credentials. LocalStorage persists seamlessly as an offline fallback.</p>
-        <div class="form-group">
-          <label>SUPABASE PROJECT URL</label>
-          <input type="text" id="modalSupabaseUrl" class="admin-input" placeholder="https://your-project.supabase.co" />
-        </div>
-        <div class="form-group">
-          <label>SUPABASE ANON PUBLIC KEY</label>
-          <input type="password" id="modalSupabaseKey" class="admin-input" placeholder="eyJhbGci..." />
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="admin-btn-secondary" onclick="closeDbConfigModal()">CANCEL</button>
-          <button type="button" class="admin-btn-primary" onclick="saveModalDbConfig()">SAVE & RECONNECT</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="admin.js"></script>
+  <script src="/admin.js?v=7"></script>
 </body>
 </html>

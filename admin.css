@@ -906,3 +906,75 @@ body.admin-body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   ADMIN — inline status banner introduced during hardening
+   ========================================================= */
+
+.admin-alert {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4000;
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  border-bottom: 1px solid #2a2a2a;
+  background: #111;
+  color: #ddd;
+}
+
+.admin-alert.visible {
+  display: block;
+}
+
+.admin-alert.error {
+  background: #2a0d12;
+  border-bottom-color: #ff334b;
+  color: #ffb3bd;
+}
+
+.admin-alert.success {
+  background: #06231a;
+  border-bottom-color: #00e676;
+  color: #8affc9;
+}
+
+.admin-alert.info {
+  background: #0d1a26;
+  border-bottom-color: #4aa3ff;
+  color: #b6d9ff;
+}
+
+.docs-note {
+  border: 1px solid #2a2a2a;
+  background: #0d0d0d;
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #aaa;
+}
+
+.docs-note h4 {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.docs-note p {
+  margin-bottom: 10px;
+}
+
+.docs-note code {
+  background: #1a1a1a;
+  border: 1px solid #2f2f2f;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #f0f0f0;
+}

@@ -1,17 +1,18 @@
-import { resolve } from 'path'
-import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+// Static multi-page build. The storefront and admin scripts live in public/
+// so Vite copies them verbatim into dist/ — see README for why they are not
+// bundled: they are classic scripts registered on window for inline handlers.
 export default defineConfig({
-  plugins: [react()],
   build: {
+    outDir: 'dist',
+    emptyOutDir: true,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        admin: resolve(__dirname, 'admin.html')
+        main: resolve(import.meta.dirname, 'index.html'),
+        admin: resolve(import.meta.dirname, 'admin.html')
       }
     }
   }
 })
-
