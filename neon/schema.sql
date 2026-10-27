@@ -170,7 +170,7 @@ begin
     raise exception 'A name is required to place an order.' using errcode = '22023';
   end if;
 
-  if coalesce(btrim(p_customer->>'email'), '') !~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+  if coalesce(btrim(p_customer->>'email'), '') !~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' then
     raise exception 'A valid email address is required to place an order.' using errcode = '22023';
   end if;
 
