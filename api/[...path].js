@@ -53,7 +53,24 @@ export default async function handler(req, res) {
     const error = `Missing environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`;
     console.error('[STRCT API] not configured —', error);
     res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: false, database: false, error, missing }));
+    res.end(JSON.stringify({
+      ok: false,
+      database: false,
+      error,
+      missing,
+      // Non-secret deployment facts. If `commit` is not the commit you just
+      // pushed, the URL is serving an older build and that is the real problem.
+      deployment: {
+        env: process.env.VERCEL_ENV || 'unknown',
+        commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || null,
+        branch: process.env.VERCEL_GIT_COMMIT_REF || null,
+        region: process.env.VERCEL_REGION || null,
+        present: Object.fromEntries(
+          ['DATABASE_URL', 'SESSION_SECRET', 'AWS_ACCESS_KEY_ID', 'NEON_FUNCTION_HELLO_BASE_URL']
+            .map(name => [name, Boolean(process.env[name])])
+        )
+      }
+    }));
     return;
   }
 
