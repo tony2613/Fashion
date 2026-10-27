@@ -43,12 +43,25 @@ function buildApp() {
   return cachedApp;
 }
 
+const REQUIRED_ENV = ['DATABASE_URL', 'SESSION_SECRET'];
+
 export default async function handler(req, res) {
+  // Name what is missing. "Database not connected" is what you see when the
+  // real problem is an unset SESSION_SECRET, and that wastes an afternoon.
+  const missing = REQUIRED_ENV.filter(name => !process.env[name]);
+  if (missing.length > 0) {
+    const error = `Missing environment variable${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`;
+    console.error('[STRCT API] not configured —', error);
+    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: false, database: false, error, missing }));
+    return;
+  }
+
   try {
     return await buildApp()(req, res);
   } catch (err) {
     console.error('[STRCT API] refusing to start:', err.message);
     res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ error: 'The server is not configured correctly. Check the deployment logs.' }));
+    res.end(JSON.stringify({ error: 'The server failed to start. Check the deployment logs.' }));
   }
 }

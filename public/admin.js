@@ -883,7 +883,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!service.isCloudConnected()) {
     if (errorEl) {
-      errorEl.textContent = 'NO DATABASE CONNECTED — SET DATABASE_URL AND RUN neon/schema.sql';
+      errorEl.textContent = (service.connectionError || 'The database is not connected.').toUpperCase();
       errorEl.style.display = 'block';
     }
     document.getElementById('adminEmailInput')?.setAttribute('disabled', 'disabled');

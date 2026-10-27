@@ -47,8 +47,10 @@ class StoreService {
         this.mode = 'live';
         this.connectionError = null;
       } else {
-        this.mode = body.database === false ? 'degraded' : 'offline';
-        this.connectionError = body.error || 'The database is not reachable.';
+        // The API answered, so the network is fine — the deployment itself is
+        // not configured or the database is down.
+        this.mode = 'degraded';
+        this.connectionError = body.error || 'The store API is not healthy.';
       }
     } catch {
       this.mode = 'offline';
