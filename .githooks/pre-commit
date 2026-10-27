@@ -1,0 +1,23 @@
+#!/bin/sh
+# Refuses commits authored by the agent runtime's placeholder identity.
+#
+# Vercel only deploys commits whose author belongs to the account. The runtime
+# injects GIT_AUTHOR_EMAIL=zwork@local, which silently produces exactly the
+# commits Vercel blocks, so catch it here rather than after the push.
+#
+# Enable for this clone: git config core.hooksPath .githooks
+
+ident=$(git var GIT_AUTHOR_IDENT)
+email=${ident#*<}
+email=${email%%>*}
+
+case "$email" in
+  "" | *@local)
+    echo "pre-commit: refusing to commit as '$email'." >&2
+    echo "pre-commit: Vercel will not deploy commits from a non-team author." >&2
+    echo "pre-commit: use  powershell -File scripts/commit.ps1 -Message \"...\"" >&2
+    exit 1
+    ;;
+esac
+
+exit 0

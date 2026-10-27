@@ -1,0 +1,5 @@
+# Git hooks are run by sh, which cannot parse CRLF line endings.
+.githooks/* text eol=lf
+
+# PowerShell scripts are fine either way, but keep them consistent.
+*.ps1 text eol=crlf
