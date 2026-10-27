@@ -8,6 +8,7 @@ import {
   sessionCookieOptions,
   verifyPassword
 } from './auth.js';
+import { redact } from './redact.js';
 import {
   clearCookie,
   isSameOrigin,
@@ -256,12 +257,22 @@ export function createApp({ repo, storage = null, config }) {
 
       if (path === '/api/health' && method === 'GET') {
         let database = false;
+        let databaseError = null;
+
         try {
           database = await repo.health();
         } catch (err) {
-          console.error('[STRCT API] health check failed:', err);
+          const message = redact(err.message);
+          console.error('[STRCT API] health check failed:', message, err.connection || '');
+          databaseError = { message };
+          if (err.connection) databaseError.connection = err.connection;
         }
-        return sendJson(res, database ? 200 : 503, { ok: database, database });
+
+        return sendJson(res, database ? 200 : 503, {
+          ok: database,
+          database,
+          ...(databaseError ? { databaseError } : {})
+        });
       }
 
       if (path === '/api/products' && method === 'GET') return await handleListProducts(req, res);
@@ -285,7 +296,7 @@ export function createApp({ repo, storage = null, config }) {
       return sendError(res, 404, 'Not found.');
     } catch (err) {
       const status = err.status || statusForPgCode(err.code) || 500;
-      if (status >= 500) console.error('[STRCT API]', err);
+      if (status >= 500) console.error('[STRCT API]', redact(err.message), err.stack ? '' : '');
       const message = status >= 500 ? 'Something went wrong on our side.' : err.message;
       return sendError(res, status, message);
     }

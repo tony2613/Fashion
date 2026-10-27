@@ -5,11 +5,23 @@
 
 import { neon } from '@neondatabase/serverless';
 import { normaliseProduct, rowToProduct, sortProducts } from './products.js';
+import { describeConnectionString, redact } from './redact.js';
+
+// A pasted connection string can arrive wrapped in quotes, with a trailing
+// newline, or carrying a zero-width space from a copy-paste. The driver rejects
+// all of those with the same opaque "not a valid URL", so strip them first.
+export function normaliseConnectionString(raw) {
+  return String(raw == null ? '' : raw)
+    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
+    .replace(/^[\s"']+/, '')
+    .replace(/[\s"']+$/, '');
+}
 
 export function createNeonRepo(databaseUrl) {
   if (!databaseUrl) throw new Error('DATABASE_URL is required.');
 
-  const sql = neon(databaseUrl);
+  const connectionString = normaliseConnectionString(databaseUrl);
+  const sql = neon(connectionString);
 
   return {
     // --- products ---------------------------------------------------------
@@ -143,8 +155,15 @@ export function createNeonRepo(databaseUrl) {
     },
 
     async health() {
-      await sql`select 1`;
-      return true;
+      try {
+        await sql`select 1`;
+        return true;
+      } catch (err) {
+        const wrapped = new Error(redact(err.message));
+        wrapped.code = err.code;
+        wrapped.connection = describeConnectionString(databaseUrl);
+        throw wrapped;
+      }
     }
   };
 }
