@@ -77,6 +77,16 @@ create unique index if not exists staff_email_lower_idx on staff (lower(email));
 
 
 -- -------------------------------------------------------------------------
+-- 3b. LOGIN ATTEMPTS — survives serverless instances, unlike process memory
+-- -------------------------------------------------------------------------
+create table if not exists login_attempts (
+  key      text primary key,
+  count    integer not null default 0,
+  first_at timestamptz not null default now()
+);
+
+
+-- -------------------------------------------------------------------------
 -- 4. VARIANT STOCK HELPER
 --
 -- Keeps the per-size stock matrix in step with the headline stock figure.

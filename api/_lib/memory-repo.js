@@ -11,6 +11,7 @@ export function createMemoryRepo({ seed = true } = {}) {
   const products = new Map();
   const orders = [];
   const staff = [];
+  const loginAttempts = new Map();
   let orderCounter = 0;
 
   if (seed) {
@@ -217,6 +218,27 @@ export function createMemoryRepo({ seed = true } = {}) {
 
     async countStaff() {
       return staff.length;
+    },
+
+    async getLoginAttempts(key) {
+      const entry = loginAttempts.get(key);
+      return entry ? { ...entry } : null;
+    },
+
+    async registerLoginFailure(key, windowMs) {
+      const now = Date.now();
+      const entry = loginAttempts.get(key);
+      if (!entry || now - entry.firstAt > windowMs) {
+        const fresh = { count: 1, firstAt: now };
+        loginAttempts.set(key, fresh);
+        return { ...fresh };
+      }
+      entry.count += 1;
+      return { ...entry };
+    },
+
+    async clearLoginFailures(key) {
+      loginAttempts.delete(key);
     },
 
     async health() {

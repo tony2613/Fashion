@@ -154,6 +154,37 @@ export function createNeonRepo(databaseUrl) {
       return rows[0].count;
     },
 
+    // --- login throttling (survives serverless instances) -----------------
+    async getLoginAttempts(key) {
+      const rows = await sql`select count, first_at from login_attempts where key = ${key}`;
+      if (!rows.length) return null;
+      return { count: rows[0].count, firstAt: new Date(rows[0].first_at).getTime() };
+    },
+
+    async registerLoginFailure(key, windowMs) {
+      const minutes = Math.max(1, Math.round(windowMs / 60000));
+      const rows = await sql`
+        insert into login_attempts (key, count, first_at)
+        values (${key}, 1, now())
+        on conflict (key) do update set
+          count = case
+                    when login_attempts.first_at < now() - make_interval(mins => ${minutes})
+                    then 1
+                    else login_attempts.count + 1
+                  end,
+          first_at = case
+                       when login_attempts.first_at < now() - make_interval(mins => ${minutes})
+                       then now()
+                       else login_attempts.first_at
+                     end
+        returning count, first_at`;
+      return { count: rows[0].count, firstAt: new Date(rows[0].first_at).getTime() };
+    },
+
+    async clearLoginFailures(key) {
+      await sql`delete from login_attempts where key = ${key}`;
+    },
+
     async health() {
       try {
         await sql`select 1`;
