@@ -26,7 +26,16 @@ const LOGIN_DELAY_MS = 250;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export function createApp({ repo, config }) {
+// Postgres SQLSTATEs raised by place_order(). Without this every rejected
+// checkout looks like a server fault instead of a stock problem.
+function statusForPgCode(code) {
+  if (code === '22023') return 400; // invalid input
+  if (code === 'P0001') return 409; // raise_exception: stock, availability
+  if (code === '23505') return 409; // unique violation
+  return 0;
+}
+
+export function createApp({ repo, storage = null, config }) {
   const sessionSecret = config.sessionSecret;
 
   if (!sessionSecret) {
@@ -181,17 +190,59 @@ export function createApp({ repo, config }) {
     return sendJson(res, 200, order);
   }
 
-  // Image uploads need object storage. Until one is configured the endpoint
-  // says so plainly rather than pretending to succeed.
-  async function handleUpload(req, res) {
+  // Presigned upload: the browser PUTs straight to the bucket, so a large
+  // image never travels through this function.
+  async function handlePresign(req, res) {
     const staff = await requireStaff(req, res);
     if (!staff) return;
 
-    return sendError(
-      res,
-      501,
-      'Image uploads are not configured. Paste an image URL instead, or connect an object store (S3, Cloudflare R2, Vercel Blob) and implement this endpoint.'
-    );
+    if (!storage) {
+      return sendError(res, 501, 'Object storage is not configured. Set the AWS_* variables from `neon deploy`.');
+    }
+
+    const body = await readJsonBody(req);
+    const contentType = String(body.contentType || '').toLowerCase();
+
+    if (!contentType.startsWith('image/')) {
+      return sendError(res, 400, 'Only image uploads are allowed.');
+    }
+    if (Number(body.size) > 8 * 1024 * 1024) {
+      return sendError(res, 413, 'Images must be 8 MB or smaller.');
+    }
+
+    const extension = (contentType.split('/')[1] || 'bin').replace(/[^a-z0-9]/g, '') || 'bin';
+    const key = `products/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
+
+    const { uploadUrl, publicUrl } = await storage.presignUpload({ key, contentType });
+    return sendJson(res, 200, { key, uploadUrl, publicUrl });
+  }
+
+  // Reports which provisioned Neon services this deployment can actually reach.
+  async function handleServices(req, res) {
+    const staff = await requireStaff(req, res);
+    if (!staff) return;
+
+    const result = { database: false, functions: false, storage: false, realtime: false };
+
+    try {
+      result.database = await repo.health();
+    } catch {
+      result.database = false;
+    }
+
+    if (config.functionUrl) {
+      try {
+        const response = await fetch(config.functionUrl, { signal: AbortSignal.timeout(10000) });
+        result.functions = response.ok;
+      } catch {
+        result.functions = false;
+      }
+    }
+
+    result.storage = Boolean(storage);
+    result.realtime = Boolean(config.realtimeUrl);
+
+    return sendJson(res, 200, result);
   }
 
   return async function handler(req, res) {
@@ -228,13 +279,15 @@ export function createApp({ repo, config }) {
       if (path === '/api/admin/orders' && method === 'GET') return await handleListOrders(req, res);
       if (path === '/api/admin/orders' && method === 'PUT') return await handleSetOrderStatus(req, res);
 
-      if (path === '/api/admin/upload' && method === 'POST') return await handleUpload(req, res);
+      if (path === '/api/admin/upload/presign' && method === 'POST') return await handlePresign(req, res);
+      if (path === '/api/admin/services' && method === 'GET') return await handleServices(req, res);
 
       return sendError(res, 404, 'Not found.');
     } catch (err) {
-      const status = err.status || 500;
+      const status = err.status || statusForPgCode(err.code) || 500;
       if (status >= 500) console.error('[STRCT API]', err);
-      return sendError(res, status, status >= 500 ? 'Something went wrong on our side.' : err.message);
+      const message = status >= 500 ? 'Something went wrong on our side.' : err.message;
+      return sendError(res, status, message);
     }
   };
 }

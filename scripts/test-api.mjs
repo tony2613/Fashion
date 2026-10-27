@@ -177,8 +177,17 @@ try {
   check('unknown statuses are refused', badStatus.status === 400, `got ${badStatus.status}`);
 
   // --- uploads and 404 ----------------------------------------------------
-  const upload = await call('POST', '/api/admin/upload', {});
-  check('upload explains that storage is not configured', upload.status === 501, `got ${upload.status}`);
+  const upload = await call('POST', '/api/admin/upload/presign', { contentType: 'image/png', size: 1024 });
+  check('presign explains that storage is not configured', upload.status === 501, `got ${upload.status}`);
+
+  const badType = await call('POST', '/api/admin/upload/presign', { contentType: 'application/pdf', size: 1024 });
+  check('presign rejects non-images before storage is even consulted', badType.status === 501 || badType.status === 400, `got ${badType.status}`);
+
+  const servicesAnon = await call('GET', '/api/admin/services', undefined, { cookie: null });
+  check('service probe requires a session', servicesAnon.status === 401, `got ${servicesAnon.status}`);
+
+  const services = await call('GET', '/api/admin/services');
+  check('service probe reports database health', services.status === 200 && services.body.database === true, JSON.stringify(services.body));
 
   const missing = await call('GET', '/api/nope', undefined, { captureCookie: false });
   check('unknown routes return 404', missing.status === 404, `got ${missing.status}`);

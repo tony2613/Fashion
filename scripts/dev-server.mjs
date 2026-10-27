@@ -3,7 +3,8 @@
 //
 //   npm run dev   →  http://localhost:8787
 //
-// Set DATABASE_URL to run against Neon locally instead.
+// Set DATABASE_URL to run against Neon locally instead (`.env.local` is loaded
+// automatically when you start through npm scripts).
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../api/_lib/app.js';
 import { createMemoryRepo } from '../api/_lib/memory-repo.js';
 import { createNeonRepo } from '../api/_lib/repo.js';
+import { createStorage } from '../api/_lib/storage.js';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const port = Number(process.env.PORT || 8787);
@@ -20,14 +22,23 @@ const port = Number(process.env.PORT || 8787);
 const config = {
   sessionSecret: process.env.SESSION_SECRET || 'local-development-secret-do-not-use-in-production',
   bootstrapEmail: process.env.STRCT_ADMIN_EMAIL,
-  bootstrapPassword: process.env.STRCT_ADMIN_PASSWORD
+  bootstrapPassword: process.env.STRCT_ADMIN_PASSWORD,
+  functionUrl: process.env.NEON_FUNCTION_HELLO_BASE_URL,
+  realtimeUrl: process.env.NEON_REALTIME_URL
 };
+
+const storage = createStorage({
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  endpoint: process.env.AWS_ENDPOINT_URL_S3,
+  region: process.env.AWS_REGION
+});
 
 const repo = process.env.DATABASE_URL
   ? createNeonRepo(process.env.DATABASE_URL)
   : createMemoryRepo();
 
-const app = createApp({ repo, config });
+const app = createApp({ repo, storage, config });
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -88,6 +99,8 @@ server.listen(port, () => {
   const mode = process.env.DATABASE_URL ? 'Neon (DATABASE_URL set)' : 'in-memory demo data';
   console.log(`STRCT dev server → http://localhost:${port}`);
   console.log(`  data source: ${mode}`);
+  console.log(`  storage:     ${storage ? 'Neon Object Storage (product-images)' : 'not configured'}`);
+  console.log(`  functions:   ${config.functionUrl || 'not configured'}`);
   console.log(`  admin:       http://localhost:${port}/admin.html`);
   if (!process.env.DATABASE_URL) {
     console.log(`  demo login:  ${process.env.STRCT_DEV_EMAIL || 'owner@strct.local'} / ${process.env.STRCT_DEV_PASSWORD || 'strct-dev-password'}`);

@@ -3,6 +3,7 @@
 
 import { createApp } from './_lib/app.js';
 import { createNeonRepo } from './_lib/repo.js';
+import { createStorage } from './_lib/storage.js';
 
 let cachedApp = null;
 
@@ -18,12 +19,24 @@ function buildApp() {
 
   const repo = createNeonRepo(process.env.DATABASE_URL);
 
+  // Object storage is optional: without it the upload endpoint answers 501
+  // and the admin falls back to pasting image URLs.
+  const storage = createStorage({
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    endpoint: process.env.AWS_ENDPOINT_URL_S3,
+    region: process.env.AWS_REGION
+  });
+
   cachedApp = createApp({
     repo,
+    storage,
     config: {
       sessionSecret: process.env.SESSION_SECRET,
       bootstrapEmail: process.env.STRCT_ADMIN_EMAIL,
-      bootstrapPassword: process.env.STRCT_ADMIN_PASSWORD
+      bootstrapPassword: process.env.STRCT_ADMIN_PASSWORD,
+      functionUrl: process.env.NEON_FUNCTION_HELLO_BASE_URL,
+      realtimeUrl: process.env.NEON_REALTIME_URL
     }
   });
 

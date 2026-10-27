@@ -214,11 +214,28 @@ class StoreService {
     return this.updateProduct(id, { stock: Math.max(0, product.stock + delta) });
   }
 
-  async uploadProductImage() {
+  async uploadProductImage(file) {
     this.requireAuth('upload images');
-    // The endpoint exists and answers honestly until object storage is wired.
-    await this.request('/admin/upload', { method: 'POST', body: {} });
-    throw new Error('Image uploads are not configured yet. Paste an image URL instead.');
+
+    if (!file || !file.type) throw new Error('Choose an image file first.');
+
+    const presign = await this.request('/admin/upload/presign', {
+      method: 'POST',
+      body: { filename: file.name, contentType: file.type, size: file.size }
+    });
+
+    // Straight to Neon Object Storage, never through this app's server.
+    const response = await fetch(presign.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type },
+      body: file
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed with status ${response.status}.`);
+    }
+
+    return presign.publicUrl;
   }
 
   // --- ORDERS -------------------------------------------------------------

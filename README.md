@@ -46,27 +46,46 @@ Set `DATABASE_URL` before `npm run dev` to run against Neon instead of memory.
 
 | Name | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes | Neon pooled connection string (`postgresql://...?sslmode=require`) |
+| `DATABASE_URL` | yes | Neon pooled connection string. `neon deploy` writes this to `.env.local`. |
 | `SESSION_SECRET` | yes | Signs admin session cookies. `openssl rand -base64 32`. Changing it signs everyone out. |
+| `AWS_ACCESS_KEY_ID` | storage | Neon Object Storage credential, injected by `neon deploy` |
+| `AWS_SECRET_ACCESS_KEY` | storage | Neon Object Storage secret, injected by `neon deploy` |
+| `AWS_ENDPOINT_URL_S3` | storage | Branch storage endpoint (path-style, `forcePathStyle: true`) |
+| `AWS_REGION` | storage | Branch region |
+| `NEON_FUNCTION_HELLO_BASE_URL` | functions | URL of the deployed `hello` function, used by the service probe |
+| `NEON_REALTIME_URL` | realtime | Realtime endpoint for this branch |
 | `STRCT_ADMIN_EMAIL` | first run | Creates the first admin on first sign-in |
 | `STRCT_ADMIN_PASSWORD` | first run | Password for that account (8+ characters) |
 
+The `AWS_*` and `NEON_*` values come from `neon deploy`; do not hand-write them.
 The two `STRCT_ADMIN_*` variables are only used while the `staff` table is
 empty. Remove them once you have signed in.
 
 ## First-time setup
 
-1. Create a Neon project and copy the **pooled** connection string.
-2. Run the schema once:
+Infrastructure is declared in `neon.ts` and applied with the Neon CLI.
 
-   ```bash
-   psql "$DATABASE_URL" -f neon/schema.sql
-   ```
+```bash
+npm i -g neon                 # CLI
+neon login                    # browser sign-in, once
+neon init -y --agent antigravity \
+  --org-id <org-id> --project-id <project-id> --branch production \
+  --services postgres --services auth --services object-storage \
+  --services functions --services realtime
+neon deploy                   # provisions services, writes .env.local
+```
 
-3. Add `DATABASE_URL`, `SESSION_SECRET` and the two `STRCT_ADMIN_*` values in
-   Vercel → Settings → Environment Variables.
-4. Deploy, open `/admin`, and sign in with the bootstrap account.
-5. Remove `STRCT_ADMIN_EMAIL` and `STRCT_ADMIN_PASSWORD`, then redeploy.
+Then apply the schema and add the secrets Neon does not manage:
+
+```bash
+npm install
+node --env-file=.env.local scripts/apply-schema.mjs   # tables + place_order()
+```
+
+In Vercel, set `DATABASE_URL`, `SESSION_SECRET` and the `AWS_*` / `NEON_*`
+values from `.env.local`, plus `STRCT_ADMIN_EMAIL` / `STRCT_ADMIN_PASSWORD`
+for the first sign-in. After signing in at `/admin`, delete the two
+`STRCT_ADMIN_*` variables.
 
 ## How the money-critical paths work
 
@@ -76,8 +95,23 @@ empty. Remove them once you have signed in.
 - **Cancelling** an order restocks it exactly once, via `set_order_status()`.
 - **Admin writes** require a signed session cookie; the API checks it before
   every mutation.
-- **Image uploads** are not wired to storage yet. The endpoint says so instead
-  of failing silently; the admin form accepts an image URL in the meantime.
+- **Image uploads** go to Neon Object Storage over a presigned PUT: the admin
+  asks the API for a URL, uploads straight to the `product-images` bucket, and
+  stores the public URL on the product. The bucket is `public_read`; the
+  browser never sees the storage credentials.
+
+## Neon services in use
+
+| Service | How it is wired |
+|---|---|
+| Postgres | `api/_lib/repo.js`, via `@neondatabase/serverless` (HTTP, not a pool) |
+| Object Storage | `api/_lib/storage.js` — presigned PUT into `product-images` |
+| Functions | `hello` deployed from `hello.ts`; `/api/admin/services` probes it |
+| Realtime | provisioned and verified with `neon realtime subscribe`; the dashboard does not consume it yet |
+| Auth | **provisioned but deliberately unused** — the app keeps its own scrypt session for a single admin, per the Neon auth skill's guidance not to replace working auth |
+
+`npm run test:services` checks Postgres, storage (upload plus anonymous read)
+and the function against the live branch.
 
 ## Still outstanding before launch
 
