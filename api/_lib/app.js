@@ -74,7 +74,19 @@ export function createApp({ repo, storage = null, config }) {
     if (staffCount === 0) {
       const bootstrapEmail = config.bootstrapEmail;
       const bootstrapPassword = config.bootstrapPassword;
+
       if (bootstrapEmail && bootstrapPassword && email.toLowerCase() === bootstrapEmail.toLowerCase()) {
+        // Report this as a configuration problem, not a server fault. The
+        // password being hashed here is the environment variable, not the one
+        // typed into the form, so say so plainly.
+        if (bootstrapPassword.length < 8) {
+          const err = new Error(
+            'STRCT_ADMIN_PASSWORD must be at least 8 characters. Update it in Vercel and redeploy.'
+          );
+          err.status = 400;
+          throw err;
+        }
+
         await repo.createStaff({ email: bootstrapEmail, passwordHash: hashPassword(bootstrapPassword) });
       }
     }
