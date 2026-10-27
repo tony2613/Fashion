@@ -119,3 +119,23 @@ and the function against the live branch.
 - **Object storage** for product image uploads (R2, S3 or Vercel Blob).
 - **Order confirmation email.**
 - **Legal pages** — Terms, Privacy, Returns, Shipping.
+
+## Committing
+
+Vercel only deploys commits whose author belongs to the account. This machine
+injects `GIT_AUTHOR_EMAIL=zwork@local` into every shell, which overrides
+`.gitconfig` and produces commits Vercel silently refuses to build.
+
+Commit through the wrapper, which clears those variables first and verifies the
+result:
+
+```powershell
+powershell -File scripts/commit.ps1 -Message "What changed" -All -Push
+```
+
+A `pre-commit` hook in `.githooks/` refuses any commit authored as `@local`, so
+the mistake fails locally instead of at deploy time. Enable it once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
