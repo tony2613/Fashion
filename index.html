@@ -3,8 +3,15 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>STRCT — PRODUCT ARCHIVE & CATALOG</title>
+  <meta name="description" content="STRCT - limited-run technical apparel and footwear, released in small numbers.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="STRCT">
+  <meta property="og:description" content="Limited-run technical apparel and footwear.">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -111,7 +118,7 @@
         <span id="cartSubtotalPrice">$0.00</span>
       </div>
       <div class="cart-notice">WORLDWIDE COURIER DISPATCH &bull; TAXES CALCULATED AT CHECKOUT</div>
-      <button class="checkout-btn" id="checkoutBtn" onclick="handleCheckout()">PROCEED TO CHECKOUT</button>
+      <button class="checkout-btn" id="checkoutBtn">PROCEED TO CHECKOUT</button>
     </div>
   </aside>
 
@@ -124,7 +131,7 @@
           style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #888; margin-bottom: 8px;">
           DISPATCH MANIFEST</div>
         <h2 style="font-size: 20px; font-weight: 900; margin-bottom: 16px;">COMPLETE YOUR ORDER</h2>
-        <form id="checkoutForm" onsubmit="submitCustomerOrder(event)">
+        <form id="checkoutForm">
           <div style="margin-bottom: 12px;">
             <label
               style="display:block; font-family:'Space Mono', monospace; font-size:11px; color:#888; margin-bottom:4px;">FULL
@@ -152,8 +159,7 @@
               <span>TOTAL DUE:</span>
               <span id="checkoutTotalVal">$0.00</span>
             </div>
-            <div style="font-family:'Space Mono', monospace; font-size:10px; color:#666;">TEST MODE ACTIVE &bull;
-              INSTANT INVENTORY DEDUCTION</div>
+            <div style="font-family:'Space Mono', monospace; font-size:10px; color:#666;">TOTAL IN USD &bull; STOCK IS RESERVED WHEN YOUR ORDER IS CONFIRMED</div>
           </div>
           <button type="submit" class="checkout-btn" style="width:100%;">CONFIRM & PLACE ORDER</button>
         </form>
@@ -175,9 +181,9 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="storeService.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="/storeService.js?v=6"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 
 </html>
