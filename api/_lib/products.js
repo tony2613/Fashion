@@ -35,7 +35,7 @@ export function rowToProduct(row) {
     price: toNumber(row.price, 0),
     salePrice: row.sale_price === null || row.sale_price === undefined ? null : toNumber(row.sale_price, 0),
     currency: row.currency || '$',
-    season: row.season || 'STRCT 01',
+    season: row.season || 'NXZR 01',
     colorway: row.colorway || 'MONO',
     colors: asArray(row.colors),
     sizes: asArray(row.sizes),
@@ -72,7 +72,7 @@ export function normaliseProduct(input, existing) {
   p.currency = p.currency || '$';
   p.status = p.status || 'Active';
   p.category = p.category || 'APPAREL';
-  p.season = p.season || 'STRCT 01';
+  p.season = p.season || 'NXZR 01';
   p.colorway = p.colorway || p.colors[0] || 'MONO';
   p.defaultSize = p.defaultSize || p.sizes[0] || '';
   p.primaryImage = p.primaryImage || p.images[0] || '';
