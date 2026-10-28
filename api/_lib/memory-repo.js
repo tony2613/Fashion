@@ -17,7 +17,7 @@ export function createMemoryRepo({ seed = true } = {}) {
   if (seed) {
     const seedProducts = [
       {
-        id: 'str-01-pod', code: 'STR-M-01', name: 'STR POD SOCK BOOT', gender: 'MALE',
+        id: 'str-01-pod', code: 'XTR-M-01', name: 'XTR POD SOCK BOOT', gender: 'MALE',
         category: 'FOOTWEAR', price: 20, currency: '$', season: 'STRCT 01',
         colorway: 'CARBON BLACK', colors: ['CARBON BLACK'],
         sizes: ['1 (US 7-8.5)', '2 (US 9-10.5)', '3 (US 11-13)'], defaultSize: '2 (US 9-10.5)',
@@ -31,7 +31,7 @@ export function createMemoryRepo({ seed = true } = {}) {
         ]
       },
       {
-        id: 'str-02-box-tee', code: 'STR-M-02', name: 'STR OVERSIZED BOX TEE', gender: 'MALE',
+        id: 'str-02-box-tee', code: 'XTR-M-02', name: 'XTR OVERSIZED BOX TEE', gender: 'MALE',
         category: 'TOPS', price: 20, currency: '$', season: 'STRCT 01',
         colorway: 'CONCRETE GREY', colors: ['CONCRETE GREY'],
         sizes: ['1 (M)', '2 (L)', '3 (XL)'], defaultSize: '2 (L)',
@@ -41,7 +41,7 @@ export function createMemoryRepo({ seed = true } = {}) {
         variantMatrix: []
       },
       {
-        id: 'str-06-crop-hoodie', code: 'STR-F-01', name: 'STR CROPPED DOUBLE HOODIE', gender: 'FEMALE',
+        id: 'str-06-crop-hoodie', code: 'XTR-F-01', name: 'XTR CROPPED DOUBLE HOODIE', gender: 'FEMALE',
         category: 'TOPS', price: 40, currency: '$', season: 'STRCT 01',
         colorway: 'RAW CHARCOAL', colors: ['RAW CHARCOAL'],
         sizes: ['0 (XS/S)', '1 (M)', '2 (L)'], defaultSize: '1 (M)',
