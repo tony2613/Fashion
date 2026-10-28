@@ -802,7 +802,7 @@ async function handleProductFormSubmit(event) {
     salePrice,
     displayOrder: parseInt(document.getElementById('prodFormDisplayOrder').value, 10) || 0,
     currency: '$',
-    season: 'STRCT 01',
+    season: 'NXZR 01',
     colorway: colors[0] || 'MONO',
     colors,
     sizes,
