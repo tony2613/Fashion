@@ -508,8 +508,9 @@ function openCreateProductModal() {
   document.getElementById('productModalTitle').textContent = 'CREATE NEW PRODUCT';
   document.getElementById('prodFormId').value = '';
   document.getElementById('prodFormName').value = '';
-  document.getElementById('prodFormCode').value = `STR-${Date.now().toString().slice(-4)}`;
   document.getElementById('prodFormGender').value = 'MALE';
+  // Suggest the XTR-M / XTR-F convention; the field stays editable.
+  document.getElementById('prodFormCode').value = `XTR-M-${Date.now().toString().slice(-4)}`;
   document.getElementById('prodFormCategory').value = 'APPAREL';
   document.getElementById('prodFormStatus').value = 'Active';
   document.getElementById('prodFormPrice').value = '20.00';
