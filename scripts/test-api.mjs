@@ -145,9 +145,15 @@ try {
 
   const oversell = await call('POST', '/api/orders', {
     customer: { name: 'Test Buyer', email: 'buyer@example.com', address: '1 Test Street' },
-    items: [{ id: 'str-01-pod', size: '2 (US 9-10.5)', color: 'CARBON BLACK', qty: 999 }]
+    items: [{ id: 'str-test-1', qty: 6 }]
   }, { captureCookie: false });
   check('overselling is refused', oversell.status === 409, `got ${oversell.status}`);
+
+  const bulkOrder = await call('POST', '/api/orders', {
+    customer: { name: 'Test Buyer', email: 'buyer@example.com', address: '1 Test Street' },
+    items: [{ id: 'str-01-pod', size: '2 (US 9-10.5)', qty: 11 }]
+  }, { captureCookie: false });
+  check('bulk quantity is refused', bulkOrder.status === 400, `got ${bulkOrder.status}`);
 
   const missingAddress = await call('POST', '/api/orders', {
     customer: { name: 'Test Buyer', email: 'buyer@example.com' },
@@ -210,6 +216,18 @@ try {
     throttleCodes.push(attempt.status);
   }
   check('repeated sign-in failures are throttled', throttleCodes.includes(429), throttleCodes.join(','));
+
+  // --- order abuse throttle -------------------------------------------------
+  const orderCodes = [];
+  for (let i = 0; i < 14; i += 1) {
+    const attempt = await call('POST', '/api/orders', {
+      customer: { name: 'Flood', email: 'flood@example.com', address: 'x' },
+      items: [{ id: 'str-02-box-tee', size: '2 (L)', qty: 1 }]
+    }, { cookie: null, captureCookie: false });
+    orderCodes.push(attempt.status);
+    if (attempt.status === 429) break;
+  }
+  check('checkout flooding is throttled', orderCodes.includes(429), orderCodes.join(','));
 } catch (err) {
   failures += 1;
   console.error('Unexpected failure:', err);

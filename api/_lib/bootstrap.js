@@ -41,7 +41,9 @@ function buildApp() {
       bootstrapEmail: process.env.STRCT_ADMIN_EMAIL,
       bootstrapPassword: process.env.STRCT_ADMIN_PASSWORD,
       functionUrl: process.env.NEON_FUNCTION_HELLO_BASE_URL,
-      realtimeUrl: process.env.NEON_REALTIME_URL
+      realtimeUrl: process.env.NEON_REALTIME_URL,
+      turnstileSiteKey: process.env.TURNSTILE_SITE_KEY,
+      turnstileSecret: process.env.TURNSTILE_SECRET_KEY
     }
   });
 

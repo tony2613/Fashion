@@ -23,6 +23,57 @@ import {
 } from './http.js';
 
 const ORDER_STATUSES = ['PROCESSING', 'FULFILLED', 'CANCELLED'];
+
+// Checkout abuse limits. place_order() decrements real stock, so an
+// unauthenticated loop can empty the shop: 10/10 test requests were accepted
+// before this existed.
+const ORDER_WINDOW_MS = 10 * 60 * 1000;
+const ORDER_MAX_PER_WINDOW = 12;
+const ORDER_MAX_LINES = 20;
+const ORDER_MAX_UNITS = 10;
+
+function clientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  return String(forwarded || '').split(',')[0].trim() || 'unknown';
+}
+
+async function checkRateLimit(repo, key, max, windowMs) {
+  const entry = await repo.getLoginAttempts(key);
+  if (!entry) return { blocked: false };
+  const now = Date.now();
+  if (now - entry.firstAt > windowMs) return { blocked: false };
+  if (entry.count >= max) {
+    return { blocked: true, retryAfter: Math.ceil((windowMs - (now - entry.firstAt)) / 1000) };
+  }
+  return { blocked: false };
+}
+
+async function countAttempt(repo, key) {
+  await repo.registerLoginFailure(key, ORDER_WINDOW_MS);
+}
+
+async function verifyCaptcha(secret, token, ip) {
+  if (!secret) return { ok: true, skipped: true };
+  if (!token) return { ok: false, reason: 'missing' };
+
+  const body = new URLSearchParams({ secret, response: String(token) });
+  if (ip && ip !== 'unknown') body.set('remoteip', ip);
+
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+      signal: AbortSignal.timeout(8000)
+    });
+    const result = await response.json();
+    return { ok: Boolean(result.success), reason: result.success ? null : (result['error-codes'] || []).join(',') };
+  } catch (err) {
+    // Fail closed: if the captcha service is unreachable we refuse the order
+    // rather than letting unverified traffic through.
+    return { ok: false, reason: `verify-unreachable: ${err.message}` };
+  }
+}
 const LOGIN_DELAY_MS = 250;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -213,12 +264,43 @@ export function createApp({ repo, storage = null, config }) {
   }
 
   async function handlePlaceOrder(req, res) {
+    const ip = clientIp(req);
+
+    // 1. Per-IP throttle — every attempt counts, success or failure.
+    const limitKey = `order:${ip}`;
+    const limit = await checkRateLimit(repo, limitKey, ORDER_MAX_PER_WINDOW, ORDER_WINDOW_MS);
+    if (limit.blocked) {
+      res.setHeader('Retry-After', String(limit.retryAfter));
+      return sendError(res, 429, `Too many checkout attempts. Try again in ${Math.ceil(limit.retryAfter / 60)} minute(s).`);
+    }
+    await countAttempt(repo, limitKey);
+
     const body = await readJsonBody(req);
     const customer = body.customer || {};
     const items = Array.isArray(body.items) ? body.items : [];
 
+    // 2. Shape limits before anything touches the database.
+    if (items.length > ORDER_MAX_LINES) {
+      return sendError(res, 400, `An order cannot contain more than ${ORDER_MAX_LINES} lines.`);
+    }
+    const units = items.reduce((sum, item) => sum + Math.max(1, parseInt(item.qty, 10) || 1), 0);
+    if (units > ORDER_MAX_UNITS) {
+      return sendError(res, 400, `An order cannot contain more than ${ORDER_MAX_UNITS} items. For a bulk order, contact us directly.`);
+    }
+
+    // 3. Captcha, when configured.
+    const captcha = await verifyCaptcha(config.turnstileSecret, body.captchaToken, ip);
+    if (!captcha.ok) {
+      return sendError(res, 400, 'Captcha verification failed. Please refresh the page and try again.');
+    }
+
     const order = await repo.placeOrder(customer, items);
     return sendJson(res, 201, order);
+  }
+
+  // Public configuration the storefront needs before checkout.
+  async function handleConfig(req, res) {
+    return sendJson(res, 200, { turnstileSiteKey: config.turnstileSiteKey || null });
   }
 
   async function handleListOrders(req, res) {
@@ -333,6 +415,7 @@ export function createApp({ repo, storage = null, config }) {
       }
 
       if (path === '/api/products' && method === 'GET') return await handleListProducts(req, res);
+      if (path === '/api/config' && method === 'GET') return await handleConfig(req, res);
 
       if (path === '/api/orders' && method === 'POST') return await handlePlaceOrder(req, res);
 

@@ -669,6 +669,51 @@ function closeModal() {
 // -------------------------------------------------------------------------
 // Checkout
 // -------------------------------------------------------------------------
+// --- Captcha -----------------------------------------------------------------
+// Loaded lazily at checkout so it costs nothing on a normal page view. If no
+// site key is configured the shop works exactly as before.
+let storeConfigPromise = null;
+
+function loadStoreConfig() {
+  if (!storeConfigPromise) {
+    storeConfigPromise = fetch('/api/config')
+      .then(response => (response.ok ? response.json() : {}))
+      .catch(() => ({}));
+  }
+  return storeConfigPromise;
+}
+
+function ensureCaptcha() {
+  return loadStoreConfig().then(config => {
+    if (!config || !config.turnstileSiteKey) return null;
+    const slot = document.getElementById('turnstileSlot');
+    if (!slot) return null;
+
+    if (!window.turnstile) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve(window.turnstile);
+        script.onerror = () => reject(new Error('Captcha failed to load.'));
+        document.head.appendChild(script);
+      }).then(turnstile => {
+        window.__turnstileWidgetId = turnstile.render(slot, { sitekey: config.turnstileSiteKey });
+        return turnstile;
+      });
+    }
+
+    if (window.__turnstileWidgetId == null) {
+      window.__turnstileWidgetId = window.turnstile.render(slot, { sitekey: config.turnstileSiteKey });
+    }
+    return window.turnstile;
+  }).catch(err => {
+    console.warn('[STRCT] Captcha unavailable:', err.message);
+    return null;
+  });
+}
+
 function handleCheckout() {
   if (cart.length === 0) {
     alert('Your bag is empty.');
@@ -680,6 +725,7 @@ function handleCheckout() {
   closeCart();
   const backdrop = document.getElementById('checkoutBackdrop');
   if (backdrop) backdrop.classList.add('open');
+  ensureCaptcha();
 }
 
 function closeCheckout() {
@@ -731,7 +777,11 @@ async function submitCustomerOrder(event) {
 
   try {
     // The server re-prices and re-checks stock; the client total is only a hint.
-    const order = await service.createOrder({ customer, items });
+    const captchaToken = window.turnstile && window.__turnstileWidgetId != null
+      ? window.turnstile.getResponse(window.__turnstileWidgetId)
+      : null;
+
+    const order = await service.createOrder({ customer, items, captchaToken });
 
     cart = [];
     saveCartToStorage();
@@ -743,6 +793,9 @@ async function submitCustomerOrder(event) {
     await syncCatalogFromStore();
   } catch (err) {
     console.error('[STRCT] Checkout failed:', err);
+    if (window.turnstile && window.__turnstileWidgetId != null) {
+      window.turnstile.reset(window.__turnstileWidgetId);
+    }
     alert(`We could not place your order.\n\n${err.message}`);
   } finally {
     checkoutInFlight = false;

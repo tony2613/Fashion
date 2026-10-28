@@ -242,7 +242,7 @@ class StoreService {
 
   // --- ORDERS -------------------------------------------------------------
 
-  async createOrder({ customer, items }) {
+  async createOrder({ customer, items, captchaToken }) {
     const orderItems = (items || []).map(item => ({
       id: item.id,
       size: item.size,
@@ -255,7 +255,7 @@ class StoreService {
     // No total is sent: the server prices every line from the database.
     const order = await this.request('/orders', {
       method: 'POST',
-      body: { customer, items: orderItems }
+      body: { customer, items: orderItems, captchaToken: captchaToken || null }
     });
 
     this.emitOrder(order);
