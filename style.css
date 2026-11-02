@@ -33,6 +33,14 @@ body {
   letter-spacing: -0.01em;
   overflow-x: hidden;
   text-transform: uppercase;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* Scrollbar */
@@ -161,6 +169,11 @@ body {
 
 .gender-btn:hover {
   color: #cccccc;
+}
+
+.gender-btn:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 4px;
 }
 
 .gender-btn.active {
@@ -571,6 +584,7 @@ body {
   width: 420px;
   max-width: 90vw;
   height: 100vh;
+  height: 100dvh;
   background: #0e0e0e;
   border-left: 1px solid var(--border-color);
   z-index: 210;
@@ -610,6 +624,7 @@ body {
 .cart-items {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -626,7 +641,7 @@ body {
 
 .cart-item {
   display: grid;
-  grid-template-columns: 70px 1fr 30px;
+  grid-template-columns: 70px 1fr 44px;
   gap: 14px;
   border: 1px solid var(--border-color);
   padding: 10px;
@@ -749,7 +764,9 @@ body {
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   position: relative;
   box-shadow: 0 20px 50px rgba(0,0,0,0.8);
 }
@@ -872,53 +889,268 @@ body {
 
 /* =========================================================
    RESPONSIVE DESIGN
+   Phone <=640, tablet 641-1024, desktop >1024.
+   Base rules keep desktop density; touch (coarse pointer) gets the reach.
    ========================================================= */
+
+/* --- input device rather than screen size ----------------------------- */
+@media (pointer: coarse) {
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cart-trigger,
+  .gender-btn,
+  .size-btn,
+  .card-size-chip,
+  .card-buy-btn,
+  .card-info-btn,
+  .yzy-buy-btn,
+  .yzy-inspect-btn,
+  .checkout-btn,
+  .modal-close-btn,
+  .cart-close-btn,
+  .cart-item-remove,
+  .cart-item-controls button,
+  .footer-links a,
+  #checkoutForm input {
+    min-height: 44px; /* 44x44 is the smallest reliable thumb target */
+  }
+
+  .card-size-chip {
+    padding: 8px 10px;
+  }
+  .modal-close-btn {
+    padding: 10px 14px;
+  }
+  .cart-close-btn,
+  .cart-item-controls button {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* a tap must not leave a desktop hover state stuck on the element */
+  .hero-right:hover .visual-wrapper,
+  .product-card:hover .card-visual-area svg,
+  .yzy-buy-btn:hover,
+  .cart-trigger:hover {
+    transform: none;
+  }
+}
+
+/* --- tablet ----------------------------------------------------------- */
 @media (max-width: 1024px) {
   .hero-product {
     grid-template-columns: 1fr;
   }
+  /* stacked: the product itself comes first, copy and sizes follow */
+  .hero-right {
+    order: -1;
+    min-height: 320px;
+    padding: 28px;
+    border-bottom: 1px solid var(--border-color);
+  }
   .hero-left {
     border-right: none;
-    border-bottom: 1px solid var(--border-color);
+  }
+  .hero-title {
+    font-size: clamp(34px, 5vw, 46px);
   }
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
   .modal-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .modal-visual-box svg {
+    max-height: 260px;
   }
 }
 
+/* --- phone ------------------------------------------------------------ */
 @media (max-width: 640px) {
-  .products-grid {
-    grid-template-columns: 1fr;
-  }
+  /* header: brand and bag share one line, gender filter gets its own */
   .brand-bar {
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
   }
   .brand-status {
     display: none;
   }
-  .filter-bar {
-    flex-direction: column;
-    gap: 10px;
-    align-items: flex-start;
+  .brand-id {
+    font-size: 16px;
   }
-  .hero-title {
-    font-size: 38px;
+  .cart-trigger {
+    padding: 8px 12px;
+  }
+  .filter-bar {
+    padding: 0 16px 8px;
+    justify-content: flex-start;
+  }
+  .filter-tags {
+    gap: 12px;
+  }
+
+  .main-container {
+    padding: 12px 12px 32px;
+  }
+
+  /* hero */
+  .hero-product {
+    margin-bottom: 20px;
+  }
+  .hero-right {
+    min-height: 220px;
+    padding: 16px;
+  }
+  .hero-visual-card {
+    max-width: 320px;
+  }
+  .product-visual-svg {
+    max-height: 300px;
   }
   .hero-left {
-    padding: 24px;
+    padding: 20px 16px 24px;
   }
-  .main-container {
-    padding: 12px;
+  .hero-title {
+    font-size: clamp(26px, 8.4vw, 36px);
+    letter-spacing: -0.03em;
   }
+  .hero-code {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .hero-desc {
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .size-btn {
+    padding: 10px 14px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .yzy-buy-btn,
+  .yzy-inspect-btn {
+    width: 100%;
+    white-space: nowrap;
+  }
+  .spec-list {
+    padding-top: 14px;
+  }
+
+  .brutalist-divider {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-bottom: 16px;
+  }
+
+  /* catalog */
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .card-visual-area {
+    min-height: 200px;
+    padding: 16px;
+  }
+  .card-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* bag: full-bleed drawer, thumb-sized controls, safe-area footer */
+  .cart-drawer {
+    width: 100%;
+    max-width: 100%;
+  }
+  .cart-header {
+    padding: 12px 16px;
+  }
+  .cart-items {
+    padding: 16px;
+  }
+  .cart-footer {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* dialogs */
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-window {
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-body {
+    padding: 20px 16px;
+  }
+  .modal-title {
+    font-size: 24px;
+  }
+  .modal-close-btn {
+    top: 10px;
+    right: 10px;
+  }
+  /* 16px is the threshold below which iOS Safari zooms the page on focus */
+  #checkoutForm input {
+    font-size: 16px !important;
+  }
+
+  /* footer */
   .yzy-footer {
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     align-items: flex-start;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+}
+
+/* --- phone held sideways ---------------------------------------------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero-right {
+    min-height: 180px;
+    padding: 12px;
+  }
+  .hero-title {
+    font-size: 30px;
+  }
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-window {
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .hero-right:hover .visual-wrapper,
+  .product-card:hover .card-visual-area svg {
+    transform: none;
   }
 }
 
@@ -1052,4 +1284,26 @@ body {
 .card-visual-area:focus-visible {
   outline: 2px solid #fff;
   outline-offset: -2px;
+}
+/* --- NXZR mobile pass ---------------------------------------------------- */
+/* iOS Safari zooms the page whenever a focused field is under 16px. The
+   checkout inputs carry an inline 13px, so this needs !important to win. */
+@media (max-width: 1024px) {
+  #checkoutForm input,
+  .modal-window input,
+  .modal-window textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Tablets with a trackpad report a fine pointer, so the 44px rule above never
+   fires for them. Guarantee it below the phone breakpoint as well. */
+@media (max-width: 640px) {
+  .card-size-chip,
+  .size-btn,
+  .card-buy-btn,
+  .card-info-btn,
+  .cart-item-controls button {
+    min-height: 44px;
+  }
 }

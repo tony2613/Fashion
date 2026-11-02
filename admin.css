@@ -978,3 +978,45 @@ body.admin-body {
   font-size: 12px;
   color: #f0f0f0;
 }
+/* --- NXZR admin touch pass ---------------------------------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Same iOS rule as the storefront: 14px fields trigger an unwanted zoom. */
+@media (max-width: 900px) {
+  .admin-input,
+  .admin-input-sm,
+  .variant-stock-input {
+    font-size: 16px;
+  }
+}
+
+/* Thumb-sized controls on touch hardware, including tablets. */
+@media (pointer: coarse) {
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .admin-btn-sm,
+  .admin-btn-primary,
+  .admin-btn-secondary,
+  .admin-btn-danger,
+  .admin-btn-ghost,
+  .admin-btn-danger-outline,
+  .tab-btn,
+  .pill-btn,
+  .stock-step-btn {
+    min-height: 44px;
+  }
+
+  .stock-step-btn {
+    min-width: 44px;
+  }
+}

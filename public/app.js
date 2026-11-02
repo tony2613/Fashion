@@ -548,11 +548,23 @@ function updateCartUI() {
   `).join('');
 }
 
+// The bag, product modal and checkout are fixed overlays. Without locking the
+// page underneath, a finger drag that starts on the backdrop scrolls the
+// catalogue behind it.
+function syncPageLock() {
+  const open = ['cartDrawer', 'modalBackdrop', 'checkoutBackdrop'].some((id) => {
+    const el = document.getElementById(id);
+    return el && el.classList.contains('open');
+  });
+  document.documentElement.classList.toggle('no-scroll', open);
+}
+
 function openCart() {
   const drawer = document.getElementById('cartDrawer');
   const backdrop = document.getElementById('cartBackdrop');
   if (drawer) drawer.classList.add('open');
   if (backdrop) backdrop.classList.add('open');
+  syncPageLock();
 }
 
 function closeCart() {
@@ -560,6 +572,7 @@ function closeCart() {
   const backdrop = document.getElementById('cartBackdrop');
   if (drawer) drawer.classList.remove('open');
   if (backdrop) backdrop.classList.remove('open');
+  syncPageLock();
 }
 
 // -------------------------------------------------------------------------
@@ -659,11 +672,13 @@ function openProductModal(productId) {
 
   const backdrop = document.getElementById('modalBackdrop');
   if (backdrop) backdrop.classList.add('open');
+  syncPageLock();
 }
 
 function closeModal() {
   const backdrop = document.getElementById('modalBackdrop');
   if (backdrop) backdrop.classList.remove('open');
+  syncPageLock();
 }
 
 // -------------------------------------------------------------------------
@@ -725,12 +740,14 @@ function handleCheckout() {
   closeCart();
   const backdrop = document.getElementById('checkoutBackdrop');
   if (backdrop) backdrop.classList.add('open');
+  syncPageLock();
   ensureCaptcha();
 }
 
 function closeCheckout() {
   const backdrop = document.getElementById('checkoutBackdrop');
   if (backdrop) backdrop.classList.remove('open');
+  syncPageLock();
 }
 
 let checkoutInFlight = false;
