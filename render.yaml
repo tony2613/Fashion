@@ -1,0 +1,52 @@
+# Render blueprint — one web service serving the built site and the API.
+#
+# Connect this repository in Render and it will pick this up automatically.
+# Secrets are marked sync:false, so you set them once in the dashboard rather
+# than committing them.
+
+services:
+  - type: web
+    name: nxzr-store
+    runtime: node
+    plan: starter
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+
+      # Required
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+      # First sign-in only — remove both once the admin account exists
+      - key: STRCT_ADMIN_EMAIL
+        sync: false
+      - key: STRCT_ADMIN_PASSWORD
+        sync: false
+
+      # Object storage (product images)
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+
+      # Optional: service probe and captcha
+      - key: NEON_FUNCTION_HELLO_BASE_URL
+        sync: false
+      - key: NEON_REALTIME_URL
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

@@ -139,3 +139,27 @@ the mistake fails locally instead of at deploy time. Enable it once per clone:
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Deploying on Render
+
+The app runs as one Node service: `server.mjs` serves the built site from
+`dist/` and mounts the API on `/api/*`, same origin. `render.yaml` declares it
+as a Starter plan in Singapore — the same region as the Neon database, which
+removes the cross-region round trip on every query.
+
+1. Render → **New** → **Blueprint** → pick this repository. It reads `render.yaml`.
+2. Fill the `sync: false` variables (database, session secret, storage keys).
+3. Deploy. Render builds with `npm ci && npm run build`, starts with `npm start`
+   and health-checks `/api/health`.
+
+Local check of the same production path:
+
+```bash
+npm run build
+node --env-file=.env.local server.mjs   # http://localhost:8787
+```
+
+The static server sets immutable caching on `/assets/*`, revalidates HTML,
+gzip-compresses text assets and serves the branded `404.html`. The catalogue is
+cached in-process for 30 seconds (cleared on every admin write), so repeat page
+views do not touch Postgres.

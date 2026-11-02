@@ -17,6 +17,16 @@ export function normaliseConnectionString(raw) {
     .replace(/[\s"']+$/, '');
 }
 
+// The catalogue changes a few times a day and is read on every page view.
+// On an always-on host this cache removes nearly all of that database traffic;
+// every write path below clears it so the admin never sees stale data.
+const CATALOGUE_TTL_MS = 30_000;
+let catalogueCache = { at: 0, data: null };
+
+function clearCatalogueCache() {
+  catalogueCache = { at: 0, data: null };
+}
+
 export function createNeonRepo(databaseUrl) {
   if (!databaseUrl) throw new Error('DATABASE_URL is required.');
 
@@ -26,10 +36,20 @@ export function createNeonRepo(databaseUrl) {
   return {
     // --- products ---------------------------------------------------------
     async listProducts({ includeInactive = false } = {}) {
+      if (!includeInactive && catalogueCache.data && Date.now() - catalogueCache.at < CATALOGUE_TTL_MS) {
+        return catalogueCache.data;
+      }
+
       const rows = includeInactive
         ? await sql`select * from products`
         : await sql`select * from products where status = 'Active'`;
-      return sortProducts(rows.map(rowToProduct));
+
+      const products = sortProducts(rows.map(rowToProduct));
+
+      if (!includeInactive) {
+        catalogueCache = { at: Date.now(), data: products };
+      }
+      return products;
     },
 
     async getProduct(id) {
@@ -58,6 +78,7 @@ export function createNeonRepo(databaseUrl) {
         )
         returning *`;
 
+      clearCatalogueCache();
       return rowToProduct(rows[0]);
     },
 
@@ -88,11 +109,13 @@ export function createNeonRepo(databaseUrl) {
         where id = ${id}
         returning *`;
 
+      clearCatalogueCache();
       return rowToProduct(rows[0]);
     },
 
     async deleteProduct(id) {
       const rows = await sql`delete from products where id = ${id} returning id`;
+      clearCatalogueCache();
       return rows.length > 0;
     },
 

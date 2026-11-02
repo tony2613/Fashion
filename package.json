@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env.local scripts/dev-server.mjs",
+    "start": "node server.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",

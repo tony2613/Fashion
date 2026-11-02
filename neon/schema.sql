@@ -57,10 +57,14 @@ create table if not exists orders (
   customer   jsonb not null,
   items      jsonb not null,
   total      numeric not null default 0,
+  shipping   numeric not null default 0,
   status     text not null default 'PROCESSING'
 );
 
 create index if not exists orders_created_at_idx on orders (created_at desc);
+
+-- Existing databases predate the shipping column.
+alter table orders add column if not exists shipping numeric not null default 0;
 
 
 -- -------------------------------------------------------------------------
@@ -153,7 +157,8 @@ $$;
 -- -------------------------------------------------------------------------
 create or replace function place_order(
   p_customer jsonb,
-  p_items    jsonb
+  p_items    jsonb,
+  p_shipping numeric default 0
 )
 returns table (
   order_id     text,
@@ -256,8 +261,11 @@ begin
     perform adjust_variant_stock(v_product.id, v_size, v_color, -v_qty);
   end loop;
 
-  insert into orders (id, customer, items, total, status)
-  values (v_order_id, p_customer, v_items_out, v_total, 'PROCESSING');
+  -- Shipping is added once, after every line has been priced.
+  v_total := v_total + greatest(0, coalesce(p_shipping, 0));
+
+  insert into orders (id, customer, items, total, shipping, status)
+  values (v_order_id, p_customer, v_items_out, v_total, greatest(0, coalesce(p_shipping, 0)), 'PROCESSING');
 
   return query select v_order_id, v_total, 'PROCESSING'::text, now();
 end;
