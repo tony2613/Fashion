@@ -1,4 +1,4 @@
-// In-memory repository used by `npm run dev` and by the API tests.
+﻿// In-memory repository used by `npm run dev` and by the API tests.
 //
 // It implements exactly the same interface as the Neon repo, including the
 // stock rules, so the browser and the test suite exercise the real HTTP and
@@ -18,7 +18,7 @@ export function createMemoryRepo({ seed = true } = {}) {
     const seedProducts = [
       {
         id: 'str-01-pod', code: 'XTR-M-01', name: 'XTR POD SOCK BOOT', gender: 'MALE',
-        category: 'FOOTWEAR', price: 20, currency: '$', season: 'NXZR 01',
+        category: 'FOOTWEAR', price: 20, currency: '$', season: 'OBYE 01',
         colorway: 'CARBON BLACK', colors: ['CARBON BLACK'],
         sizes: ['1 (US 7-8.5)', '2 (US 9-10.5)', '3 (US 11-13)'], defaultSize: '2 (US 9-10.5)',
         stock: 45, status: 'Active', displayOrder: 1, svgType: 'pods',
@@ -32,7 +32,7 @@ export function createMemoryRepo({ seed = true } = {}) {
       },
       {
         id: 'str-02-box-tee', code: 'XTR-M-02', name: 'XTR OVERSIZED BOX TEE', gender: 'MALE',
-        category: 'TOPS', price: 20, currency: '$', season: 'NXZR 01',
+        category: 'TOPS', price: 20, currency: '$', season: 'OBYE 01',
         colorway: 'CONCRETE GREY', colors: ['CONCRETE GREY'],
         sizes: ['1 (M)', '2 (L)', '3 (XL)'], defaultSize: '2 (L)',
         stock: 80, status: 'Active', displayOrder: 2, svgType: 'tee',
@@ -42,7 +42,7 @@ export function createMemoryRepo({ seed = true } = {}) {
       },
       {
         id: 'str-06-crop-hoodie', code: 'XTR-F-01', name: 'XTR CROPPED DOUBLE HOODIE', gender: 'FEMALE',
-        category: 'TOPS', price: 40, currency: '$', season: 'NXZR 01',
+        category: 'TOPS', price: 40, currency: '$', season: 'OBYE 01',
         colorway: 'RAW CHARCOAL', colors: ['RAW CHARCOAL'],
         sizes: ['0 (XS/S)', '1 (M)', '2 (L)'], defaultSize: '1 (M)',
         stock: 32, status: 'Active', displayOrder: 3, svgType: 'crop-hoodie',

@@ -1,4 +1,4 @@
-// =========================================================================
+﻿// =========================================================================
 // STRCT STOREFRONT
 //
 // The catalogue is owned by storeService (public/storeService.js) and comes
@@ -134,7 +134,7 @@ function getProductSvg(type) {
         <svg viewBox="0 0 400 400" class="product-visual-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="200" cy="355" rx="130" ry="16" fill="#000" opacity="0.5" filter="blur(10px)" />
           <rect x="120" y="100" width="160" height="220" rx="4" fill="#181818" stroke="#333" stroke-width="2" />
-          <text x="200" y="215" text-anchor="middle" fill="#666" font-size="12" letter-spacing="4" font-family="monospace">NXZR ARCHIVE</text>
+          <text x="200" y="215" text-anchor="middle" fill="#666" font-size="12" letter-spacing="4" font-family="monospace">OBYE ARCHIVE</text>
         </svg>`;
   }
 }
@@ -342,7 +342,7 @@ function renderGrid() {
             <h3 class="card-title">${escapeHtml(product.name)}</h3>
             <span class="card-price">${wasPrice}${formatMoney(price, product.currency)}</span>
           </div>
-          <div class="card-colorway">${escapeHtml(product.colorway || 'MONO')} • ${escapeHtml(product.season || 'NXZR 01')}</div>
+          <div class="card-colorway">${escapeHtml(product.colorway || 'MONO')} • ${escapeHtml(product.season || 'OBYE 01')}</div>
 
           <div class="card-sizes-row">
             ${(product.sizes || []).map(size => `

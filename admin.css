@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    STRCT // BRUTALIST ADMIN DASHBOARD STYLESHEET
    High-contrast, utilitarian, high-density data layout
    ========================================================================= */
@@ -978,7 +978,7 @@ body.admin-body {
   font-size: 12px;
   color: #f0f0f0;
 }
-/* --- NXZR admin touch pass ---------------------------------------------- */
+/* --- OBYE admin touch pass ---------------------------------------------- */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -1018,5 +1018,83 @@ html {
 
   .stock-step-btn {
     min-width: 44px;
+  }
+}
+
+/* --- Thermal Shipping Label Print Styles (4x6 in) ------------------------- */
+#printLabelContainer {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 4in 6in;
+    margin: 0.2in;
+  }
+
+  body > *:not(#printLabelContainer) {
+    display: none !important;
+  }
+
+  #printLabelContainer {
+    display: block !important;
+    font-family: 'Courier New', Courier, monospace;
+    color: #000;
+    background: #fff;
+    width: 100%;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  .label-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .label-brand {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .label-order-id {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .label-section {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #000;
+  }
+
+  .label-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .label-address {
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .label-items {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .label-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
   }
 }

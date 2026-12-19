@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    YZY PURE BRUTALIST DESIGN SYSTEM - RAW & ULTRA-MINIMAL
    ========================================================= */
 
@@ -1285,7 +1285,7 @@ html.no-scroll body {
   outline: 2px solid #fff;
   outline-offset: -2px;
 }
-/* --- NXZR mobile pass ---------------------------------------------------- */
+/* --- OBYE mobile pass ---------------------------------------------------- */
 /* iOS Safari zooms the page whenever a focused field is under 16px. The
    checkout inputs carry an inline 13px, so this needs !important to win. */
 @media (max-width: 1024px) {

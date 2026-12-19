@@ -1,4 +1,4 @@
-# Render blueprint — one web service serving the built site and the API.
+﻿# Render blueprint — one web service serving the built site and the API.
 #
 # Connect this repository in Render and it will pick this up automatically.
 # Secrets are marked sync:false, so you set them once in the dashboard rather
@@ -6,7 +6,7 @@
 
 services:
   - type: web
-    name: nxzr-store
+    name: obye-store
     runtime: node
     plan: starter
     region: singapore

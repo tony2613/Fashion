@@ -1,4 +1,4 @@
-// =========================================================================
+﻿// =========================================================================
 // STRCT // ADMIN CONTROLLER
 //
 // Authentication is an email + password session cookie. The old 4-digit PIN was
@@ -9,6 +9,10 @@
 
 let currentProducts = [];
 let currentOrders = [];
+const AUTO_PRINT_KEY = 'obye_auto_print';
+const seenOrderIds = new Set();
+let ordersInitialized = false;
+let orderPollTimer = null;
 let activeGenderFilter = 'ALL';
 let activeEditingProductId = null;
 let uploadedImagesList = [];
@@ -166,6 +170,14 @@ async function refreshDashboard() {
   try {
     currentProducts = await service.getProducts({ includeInactive: true });
     currentOrders = await service.getOrders();
+    const newOrders = currentOrders.filter(o => o && o.id && !seenOrderIds.has(o.id));
+    currentOrders.forEach(o => { if (o && o.id) seenOrderIds.add(o.id); });
+    if (ordersInitialized && isAutoPrintEnabled() && newOrders.length > 0) {
+      newOrders.forEach(order => printOrderLabel(order));
+    }
+    ordersInitialized = true;
+    startOrderPolling();
+    updateAutoPrintButton();
     const metrics = await service.getMetrics();
 
     // Only clear a previous error; a success message should stay readable.
@@ -343,6 +355,7 @@ function renderOrdersTable() {
         <td>${statusBadge}</td>
         <td style="white-space:nowrap;">
           <button class="admin-btn-sm" data-order-id="${escapeHtml(order.id)}">${order.status === 'FULFILLED' ? 'MARK PENDING' : 'FULFILL'}</button>
+          <button class="admin-btn-secondary" data-print-id="${escapeHtml(order.id)}" title="Print 4x6 shipping label">PRINT</button>
           ${order.status === 'CANCELLED'
             ? ''
             : `<button class="admin-btn-danger" data-cancel-id="${escapeHtml(order.id)}" title="Cancel and restock">CANCEL</button>`}
@@ -384,6 +397,12 @@ function setupTableDelegation() {
   const ordersBody = document.getElementById('ordersTableBody');
   if (ordersBody) {
     ordersBody.addEventListener('click', async event => {
+      const printButton = event.target.closest('[data-print-id]');
+      if (printButton) {
+        const order = currentOrders.find(o => o.id === printButton.dataset.printId);
+        if (order) printOrderLabel(order);
+        return;
+      }
       const cancelButton = event.target.closest('[data-cancel-id]');
       if (cancelButton) {
         await cancelOrder(cancelButton.dataset.cancelId);
@@ -803,7 +822,7 @@ async function handleProductFormSubmit(event) {
     salePrice,
     displayOrder: parseInt(document.getElementById('prodFormDisplayOrder').value, 10) || 0,
     currency: '$',
-    season: 'NXZR 01',
+    season: 'OBYE 01',
     colorway: colors[0] || 'MONO',
     colors,
     sizes,
@@ -936,3 +955,70 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 });
+
+// -------------------------------------------------------------------------
+// Auto-print & 4x6 thermal label printing
+// -------------------------------------------------------------------------
+function isAutoPrintEnabled() {
+  return localStorage.getItem(AUTO_PRINT_KEY) === 'true';
+}
+
+function updateAutoPrintButton() {
+  const btn = document.getElementById('autoPrintToggleBtn');
+  if (!btn) return;
+  const enabled = isAutoPrintEnabled();
+  btn.textContent = enabled ? 'AUTO-PRINT: ON' : 'AUTO-PRINT: OFF';
+  btn.className = enabled ? 'admin-btn-primary' : 'admin-btn-secondary';
+}
+
+window.toggleAutoPrint = function toggleAutoPrint() {
+  const next = !isAutoPrintEnabled();
+  localStorage.setItem(AUTO_PRINT_KEY, String(next));
+  updateAutoPrintButton();
+  showAlert(next ? 'Auto-print enabled for new incoming orders.' : 'Auto-print disabled.', 'success');
+};
+
+function startOrderPolling() {
+  if (orderPollTimer) return;
+  orderPollTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      refreshDashboard();
+    }
+  }, 15000);
+}
+
+function printOrderLabel(order) {
+  const container = document.getElementById('printLabelContainer');
+  if (!container || !order) return;
+
+  const customer = order.customer || {};
+  const created = order.createdAt ? new Date(order.createdAt).toLocaleString('en-US') : new Date().toLocaleString('en-US');
+  const itemsHtml = (order.items || [])
+    .map(item => `<div>${item.qty || 1}x ${escapeHtml(item.name)} [${escapeHtml(item.size || 'STD')}${item.color ? ` / ${escapeHtml(item.color)}` : ''}]</div>`)
+    .join('');
+
+  container.innerHTML = `
+    <div class="label-header">
+      <div class="label-brand">OBYE</div>
+      <div class="label-order-id">#${escapeHtml(order.id)}</div>
+    </div>
+    <div class="label-section">
+      <div class="label-title">SHIP TO</div>
+      <div class="label-address">
+        ${escapeHtml(customer.name || 'GUEST')}<br>
+        ${escapeHtml(customer.address || 'NO ADDRESS PROVIDED')}<br>
+        ${escapeHtml(customer.email || '')}
+      </div>
+    </div>
+    <div class="label-section">
+      <div class="label-title">ITEMS</div>
+      <div class="label-items">${itemsHtml || 'NO ITEMS'}</div>
+    </div>
+    <div class="label-footer">
+      <span>${escapeHtml(created)}</span>
+      <span>TOTAL: $${Number(order.total || 0).toFixed(2)}</span>
+    </div>
+  `;
+
+  window.print();
+}

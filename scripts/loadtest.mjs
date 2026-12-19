@@ -1,4 +1,4 @@
-// Minimal load harness: fixed concurrency, fixed request count, no deps.
+﻿// Minimal load harness: fixed concurrency, fixed request count, no deps.
 //
 //   node scripts/loadtest.mjs <url> <concurrency> <total>
 
@@ -25,7 +25,7 @@ async function worker() {
     const started = performance.now();
     try {
       const res = await fetch(url, {
-        headers: { 'User-Agent': 'nxzr-loadtest/1.0', 'Cache-Control': 'no-cache' }
+        headers: { 'User-Agent': 'obye-loadtest/1.0', 'Cache-Control': 'no-cache' }
       });
       await res.arrayBuffer();
       statuses.set(res.status, (statuses.get(res.status) || 0) + 1);

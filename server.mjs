@@ -1,4 +1,4 @@
-// Production server for Render (or any always-on Node host).
+﻿// Production server for Render (or any always-on Node host).
 //
 // Serves the built static site and the /api routes from one process and one
 // origin, so cookies, CORS and routing stop being platform concerns.
@@ -121,7 +121,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`NXZR server listening on ${port}`);
+  console.log(`OBYE server listening on ${port}`);
   console.log(`  static root: ${dist}`);
   console.log(`  database:    ${process.env.DATABASE_URL ? 'configured' : 'MISSING'}`);
 });
